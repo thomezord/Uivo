@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uivo — lobisomem pelo celular</title>
+<meta name="description" content="Jogo de lobisomem para grupos de 6 a 13 pessoas, com papéis secretos e ações noturnas pelo celular de cada um.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1512;--panel:#18231e;--line:#2c3c34;--ink:#efe6cf;--mute:#a9b2a3;--acc:#d8443b;--moon:#f3e7c4;--ok:#7fbf8a}
+body.day{--bg:#efe0bd;--panel:#f8eed6;--line:#d7c39a;--ink:#2a1d12;--mute:#6e5a43;--acc:#b3322a;--moon:#f6c453}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Nunito Sans',system-ui,sans-serif;min-height:100vh;transition:background .6s,color .6s;overflow-x:clip}
+h1,h2,h3{font-family:'IM Fell English SC',Georgia,serif;font-weight:400;line-height:1.05;margin:0 0 .4em}
+h1{font-size:46px}h2{font-size:32px}h3{font-size:22px}
+p{margin:.3em 0 .8em}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 18px;background:var(--acc);color:#fff;font-weight:800;font-size:16px}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+input,textarea{font:inherit;font-size:16px;width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+textarea{min-height:150px;font-size:13px;font-family:ui-monospace,monospace}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 60px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.mute{color:var(--mute)}.small{font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{position:relative;height:42vh;min-height:250px;max-height:380px;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .t{position:absolute;left:0;right:0;bottom:18px;text-align:center}
+.hero h1{font-size:64px;margin:0;text-shadow:0 2px 20px #000a}
+.hero p{margin:0;color:var(--mute)}
+.top{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.top .ph{font-family:'IM Fell English SC',serif;font-size:24px;flex:1}
+.top .moon{width:34px;height:34px;border-radius:50%;background:var(--moon);box-shadow:0 0 24px var(--moon)}
+body.night .top .moon{box-shadow:inset -9px -3px 0 0 var(--bg),0 0 18px #f3e7c455;background:var(--moon)}
+.code{font-family:'IM Fell English SC',serif;font-size:56px;letter-spacing:.12em;text-align:center;color:var(--moon)}
+body.day .code{color:var(--acc)}
+</style>
+<div id="app"><div class="wrap"><h1>Uivo</h1><p class="mute">Carregando…</p></div></div>
+
+<style>
+.plist{display:grid;gap:8px;margin:10px 0}
+.pl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:10px 14px;min-height:52px;font-weight:600}
+.pl .av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px}
+.pl .nm{flex:1}
+.pl .tag{font-size:13px;color:var(--mute);font-weight:600}
+.pl.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.pl.dead{opacity:.55}.pl.dead .nm{text-decoration:line-through}
+.card{position:relative;border-radius:20px;padding:18px;background:linear-gradient(160deg,#26362e,#121a16);border:2px solid #3a4d43;color:#efe6cf;user-select:none;-webkit-user-select:none;touch-action:none;margin:14px 0}
+.card .cover{display:flex;align-items:center;gap:14px}
+.card .cover svg{width:44px;height:44px;flex:none;opacity:.8}
+.card .face{display:none}
+.card.show .cover{display:none}.card.show .face{display:block}
+.card .face svg{width:64px;height:64px;float:right;margin:0 0 6px 10px}
+.card h2{color:#f3e7c4;margin-bottom:.2em}
+.card .team{font-size:13px;font-weight:800;color:#d8443b}
+.card .face p{color:#d8d2bf}
+.news{border-left:4px solid var(--acc);padding:8px 14px;margin:12px 0;background:var(--panel);border-radius:0 12px 12px 0}
+.news b{font-family:'IM Fell English SC',serif;font-weight:400;font-size:22px;display:block}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.comp{display:grid;gap:6px}
+.comp .cr{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 8px 6px 12px}
+.comp .cr svg{width:26px;height:26px;flex:none}
+.comp .cr span{flex:1;font-weight:600}
+.comp .cr b{width:26px;text-align:center;font-size:18px}
+.comp .cr button{min-height:40px;width:44px;padding:0;font-size:22px;border-radius:10px}
+.big{width:100%;margin-top:10px}
+.sticky{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.lune{display:block;margin:30px auto;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8e0,#e9d9a6 60%,#bda76a);box-shadow:0 0 60px #f3e7c466;border:0;color:#3a2f15;font-family:'IM Fell English SC',serif;font-size:20px}
+.win{text-align:center;padding:24px 10px}
+.win h1{font-size:52px;color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;z-index:9}
+.log{font-size:14px;color:var(--mute);margin:0;padding-left:18px}
+.seer{font-size:15px;margin:4px 0}
+.err{color:var(--acc);font-weight:700}
+a{color:inherit}
+</style>
+
+<script>
+// ===== Lógica pura do jogo (sem DOM, sem Firebase) =====
+const ROLES = {
+  lobo:    { name: 'Lobisomem', team: 'lobos', short: 'Toda noite, você e os outros lobos escolhem uma vítima.',
+             win: 'Vence quando os lobos forem tantos quanto os outros vivos.' },
+  vidente: { name: 'Vidente', team: 'vila', short: 'Toda noite, investigue um jogador e descubra se é lobisomem.',
+             win: 'Vence com a vila quando todos os lobos morrerem.' },
+  medico:  { name: 'Médico', team: 'vila', short: 'Toda noite, proteja alguém do ataque dos lobos. Não pode repetir o mesmo alvo duas noites seguidas.',
+             win: 'Vence com a vila quando todos os lobos morrerem.' },
+  cacador: { name: 'Caçador', team: 'vila', short: 'Quando você morrer, de dia ou de noite, leva alguém junto com seu último tiro.',
+             win: 'Vence com a vila quando todos os lobos morrerem.' },
+  bruxa:   { name: 'Bruxa', team: 'vila', short: 'Você vê quem os lobos atacaram. Tem uma poção de vida e uma de morte, cada uma de uso único.',
+             win: 'Vence com a vila quando todos os lobos morrerem.' },
+  cupido:  { name: 'Cupido', team: 'vila', short: 'Na primeira noite, una dois jogadores. Se um morrer, o outro morre de tristeza.',
+             win: 'Vence com a vila quando todos os lobos morrerem.' },
+  bobo:    { name: 'Bobo', team: 'bobo', short: 'Seu objetivo é ser eliminado na votação do dia. Faça todos desconfiarem de você!',
+             win: 'Vence sozinho se for eliminado na votação.' },
+  aldeao:  { name: 'Aldeão', team: 'vila', short: 'Sem poderes à noite. Sua arma é a conversa e o voto.',
+             win: 'Vence com a vila quando todos os lobos morrerem.' },
+};
+const ROLE_ORDER = ['lobo', 'vidente', 'medico', 'cacador', 'bruxa', 'cupido', 'bobo', 'aldeao'];
+const SPECIALS = ['lobo', 'vidente', 'medico', 'cacador', 'bruxa', 'cupido', 'bobo'];
+
+function suggestComp(n) {
+  return {
+    lobo: n >= 11 ? 3 : n >= 7 ? 2 : 1,
+    vidente: 1,
+    medico: n >= 5 ? 1 : 0,
+    cacador: n >= 6 ? 1 : 0,
+    bobo: n >= 8 ? 1 : 0,
+    bruxa: n >= 9 ? 1 : 0,
+    cupido: n >= 10 ? 1 : 0,
+  };
+}
+function specialsCount(c) { return SPECIALS.reduce((s, r) => s + (c[r] || 0), 0); }
+function compValid(c, n) {
+  if (n < 4) return 'Mínimo de 4 jogadores.';
+  if (!(c.lobo >= 1)) return 'Precisa de pelo menos 1 lobisomem.';
+  if (specialsCount(c) > n) return 'Mais papéis do que jogadores.';
+  if (c.lobo * 2 >= n) return 'Lobos demais para esse número de jogadores.';
+  return null;
+}
+function buildDeck(c, n) {
+  const deck = [];
+  SPECIALS.forEach(r => { for (let i = 0; i < (c[r] || 0); i++) deck.push(r); });
+  while (deck.length < n) deck.push('aldeao');
+  return deck;
+}
+function shuffle(a, rnd = Math.random) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+// ---- helpers de estado ----
+const vals = o => (o ? (Array.isArray(o) ? o.filter(x => x != null) : Object.values(o)) : []);
+function pids(g) { return Object.keys(g.players || {}).sort((a, b) => (g.players[a].joined || 0) - (g.players[b].joined || 0)); }
+function alivePids(g) { return pids(g).filter(p => g.players[p].alive); }
+function roleOf(g, p) { return g.players && g.players[p] ? g.players[p].role : null; }
+function nameOf(g, p) { return g.players && g.players[p] ? g.players[p].name : '?'; }
+function acts(g, r, stage) { return (g.actions && g.actions[r] && g.actions[r][stage]) || {}; }
+function pickTop(tally, rnd) {
+  const keys = Object.keys(tally); if (!keys.length) return null;
+  const max = Math.max(...keys.map(k => tally[k]));
+  const top = keys.filter(k => tally[k] === max);
+  return top[Math.floor(rnd() * top.length)];
+}
+function lovers(g) { const L = vals(g.lovers); return L.length === 2 ? L : null; }
+
+function startGame(g, rnd = Math.random) {
+  const ps = pids(g);
+  const deck = shuffle(buildDeck(g.comp, ps.length), rnd);
+  ps.forEach((p, i) => { g.players[p].role = deck[i]; g.players[p].alive = true; });
+  g.state = { potLife: true, potDeath: true, doctorLast: '', hunterShot: false };
+  g.meta.phase = 'night'; g.meta.round = 1; g.meta.news = null; g.meta.hunter = ''; g.meta.after = '';
+  g.actions = null; g.calls = null; g.lovers = null; g.night = null; g.winner = null; g.log = [];
+  return g;
+}
+
+// mata e propaga o casal; devolve lista de mortos novos
+function kill(g, list) {
+  const dead = [];
+  const doKill = p => { if (p && g.players[p] && g.players[p].alive) { g.players[p].alive = false; dead.push(p); } };
+  list.forEach(doKill);
+  const L = lovers(g);
+  if (L) {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      if (!g.players[L[0]].alive && g.players[L[1]].alive) { doKill(L[1]); changed = true; }
+      if (!g.players[L[1]].alive && g.players[L[0]].alive) { doKill(L[0]); changed = true; }
+    }
+  }
+  return dead;
+}
+
+function checkWin(g) {
+  const alive = alivePids(g);
+  if (!alive.length) return { team: 'ninguem' };
+  const L = lovers(g);
+  if (L) {
+    const mixed = (roleOf(g, L[0]) === 'lobo') !== (roleOf(g, L[1]) === 'lobo');
+    if (mixed && alive.length === 2 && alive.includes(L[0]) && alive.includes(L[1])) return { team: 'casal' };
+  }
+  const w = alive.filter(p => roleOf(g, p) === 'lobo').length;
+  if (w === 0) return { team: 'vila' };
+  if (w >= alive.length - w) return { team: 'lobos' };
+  return null;
+}
+
+function addLog(g, text) { g.log = vals(g.log); g.log.push({ r: g.meta.round, t: text }); }
+
+// depois de mortes: caçador? vitória? próxima fase
+function afterDeaths(g, dead, next) {
+  const hunter = dead.find(p => roleOf(g, p) === 'cacador');
+  if (hunter && !g.state.hunterShot) {
+    g.meta.phase = 'hunter'; g.meta.hunter = hunter; g.meta.after = next; return g;
+  }
+  const win = checkWin(g);
+  if (win) { g.winner = win; g.meta.phase = 'end'; return g; }
+  if (next === 'night') { g.meta.round += 1; g.meta.phase = 'night'; g.night = null; }
+  else g.meta.phase = 'day';
+  return g;
+}
+
+function deathText(g, dead) {
+  if (!dead.length) return null;
+  return dead.map(p => nameOf(g, p)).join(' e ');
+}
+
+function resolveNight(g, witchAct) {
+  const n = g.night || {};
+  const toKill = [];
+  let victim = n.victim || '';
+  const saved = !!(witchAct && witchAct.save && victim);
+  if (victim && victim !== n.prot && !saved) toKill.push(victim);
+  if (witchAct && witchAct.kill) toKill.push(witchAct.kill);
+  const dead = kill(g, toKill);
+  g.meta.news = { kind: 'night', round: g.meta.round, dead };
+  addLog(g, dead.length ? `Noite ${g.meta.round}: ${deathText(g, dead)} amanheceu morto.` : `Noite ${g.meta.round}: ninguém morreu.`);
+  return afterDeaths(g, dead, 'day');
+}
+
+// Avança o jogo se a fase atual estiver completa. Retorna g alterado, ou undefined.
+function advance(g, rnd = Math.random) {
+  const m = g && g.meta; if (!m) return;
+  const r = m.round;
+  const alive = alivePids(g);
+  if (m.phase === 'night') {
+    const a = acts(g, r, 'night');
+    if (!alive.every(p => a[p])) return;
+    const tally = {};
+    alive.filter(p => roleOf(g, p) === 'lobo').forEach(w => { const t = a[w].target; if (t && g.players[t] && g.players[t].alive) tally[t] = (tally[t] || 0) + 1; });
+    const victim = pickTop(tally, rnd) || '';
+    const doc = alive.find(p => roleOf(g, p) === 'medico');
+    const prot = doc ? (a[doc].target || '') : '';
+    g.state.doctorLast = prot;
+    const cup = alive.find(p => roleOf(g, p) === 'cupido');
+    if (r === 1 && cup && a[cup].a && a[cup].b && a[cup].a !== a[cup].b) g.lovers = [a[cup].a, a[cup].b];
+    g.night = { victim, prot };
+    const witch = alive.find(p => roleOf(g, p) === 'bruxa');
+    if (witch && (g.state.potLife || g.state.potDeath)) { m.phase = 'witch'; return g; }
+    return resolveNight(g, null);
+  }
+  if (m.phase === 'witch') {
+    const a = acts(g, r, 'witch');
+    if (!alive.every(p => a[p])) return;
+    const witch = alive.find(p => roleOf(g, p) === 'bruxa');
+    let wa = witch ? a[witch] : null;
+    if (wa) {
+      wa = { save: !!(wa.save && g.state.potLife && g.night && g.night.victim), kill: (g.state.potDeath && wa.kill && g.players[wa.kill] && g.players[wa.kill].alive) ? wa.kill : '' };
+      if (wa.save) g.state.potLife = false;
+      if (wa.kill) g.state.potDeath = false;
+    }
+    return resolveNight(g, wa);
+  }
+  if (m.phase === 'hunter') {
+    const a = acts(g, r, 'hunter');
+    const h = m.hunter; if (!h || !a[h]) return;
+    g.state.hunterShot = true;
+    const t = a[h].target;
+    const dead = t ? kill(g, [t]) : [];
+    g.meta.news = { kind: 'hunter', round: r, dead, from: (g.meta.news && g.meta.news.kind) || '', prev: g.meta.news || null };
+    addLog(g, dead.length ? `O caçador ${nameOf(g, h)} atirou: ${deathText(g, dead)} morreu.` : `O caçador ${nameOf(g, h)} não atirou.`);
+    const next = m.after; m.hunter = ''; m.after = '';
+    return afterDeaths(g, dead, next);
+  }
+  if (m.phase === 'day') {
+    const calls = (g.calls && g.calls[r]) || {};
+    const n = alive.filter(p => calls[p]).length;
+    if (n >= Math.ceil(alive.length / 2)) { m.phase = 'vote'; return g; }
+    return;
+  }
+  if (m.phase === 'vote') {
+    const a = acts(g, r, 'vote');
+    if (!alive.every(p => a[p])) return;
+    const tally = {};
+    alive.forEach(p => { const t = a[p].target || 'skip'; tally[t] = (tally[t] || 0) + 1; });
+    const max = Math.max(...Object.values(tally));
+    const top = Object.keys(tally).filter(k => tally[k] === max);
+    const out = top.length === 1 && top[0] !== 'skip' ? top[0] : '';
+    if (out && roleOf(g, out) === 'bobo') {
+      kill(g, [out]);
+      g.meta.news = { kind: 'vote', round: r, dead: [out], out, tally };
+      addLog(g, `Dia ${r}: a vila eliminou ${nameOf(g, out)}... que era o Bobo!`);
+      g.winner = { team: 'bobo', who: out }; m.phase = 'end'; return g;
+    }
+    const dead = out ? kill(g, [out]) : [];
+    g.meta.news = { kind: 'vote', round: r, dead, out, tally };
+    addLog(g, out ? `Dia ${r}: a vila eliminou ${deathText(g, dead)}.` : `Dia ${r}: sem decisão, ninguém foi eliminado.`);
+    return afterDeaths(g, dead, 'night');
+  }
+}
+
+// Quem precisa agir nesta fase (para a tela de espera)
+function needed(g) {
+  const m = g.meta, r = m.round, alive = alivePids(g);
+  if (m.phase === 'night' || m.phase === 'witch' || m.phase === 'vote') {
+    const a = acts(g, r, m.phase);
+    return { done: alive.filter(p => a[p]).length, total: alive.length };
+  }
+  if (m.phase === 'hunter') return { done: acts(g, r, 'hunter')[m.hunter] ? 1 : 0, total: 1 };
+  if (m.phase === 'day') {
+    const c = (g.calls && g.calls[r]) || {};
+    return { done: alive.filter(p => c[p]).length, total: Math.ceil(alive.length / 2) };
+  }
+  return { done: 0, total: 0 };
+}
+
+if (typeof module !== 'undefined') module.exports = { ROLES, ROLE_ORDER, SPECIALS, suggestComp, compValid, buildDeck, shuffle, pids, alivePids, roleOf, nameOf, acts, kill, checkWin, startGame, advance, needed, lovers, specialsCount };
+
+</script>
+<script>
+{
+// ===== Configuração =====
+// Opcional: cole aqui a configuração do Firebase para não precisar colar no app.
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCY53YutGLdDvgX1mA7BN1WGbJvbAcHbFc",
+  authDomain: "uivo-48d9d.firebaseapp.com",
+  databaseURL: "https://uivo-48d9d-default-rtdb.firebaseio.com",
+  projectId: "uivo-48d9d",
+  appId: "1:217608875079:web:5fe09526bfd550b4c79562"
+};
+
+const $app = document.getElementById('app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+const b64e = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/,'');
+const b64d = s => JSON.parse(decodeURIComponent(escape(atob(s))));
+const rid = n => Array.from({length:n},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
+const COLORS = ['#c0533f','#3f7fc0','#8a5cc2','#2f9a6c','#c28a2f','#c24f8a','#4fa3a3','#7a8c2f','#b0603a','#5a6bd6','#a34f4f','#3a8f8f','#9c6b2a'];
+
+// ===== Ícones dos papéis (SVG simples) =====
+const ICON = {
+  lobo:'<svg viewBox="0 0 64 64"><path fill="#9aa59c" d="M10 6l14 16h16L54 6l-2 26-8 14-12 12-12-12-8-14z"/><path fill="#d8443b" d="M22 32l6 3-6 2zM42 32l-6 3 6 2z"/><path fill="#2a2a2a" d="M28 46h8l-4 5z"/></svg>',
+  vidente:'<svg viewBox="0 0 64 64"><path fill="#e9dcb4" d="M4 32C14 16 50 16 60 32 50 48 14 48 4 32z"/><circle cx="32" cy="32" r="11" fill="#5a6bd6"/><circle cx="32" cy="32" r="5" fill="#111"/><circle cx="36" cy="28" r="2.5" fill="#fff"/></svg>',
+  medico:'<svg viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="12" fill="#efe6cf"/><path fill="#d8443b" d="M26 16h12v10h10v12H38v10H26V38H16V26h10z"/></svg>',
+  cacador:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="#c28a2f" stroke-width="5"/><circle cx="32" cy="32" r="9" fill="none" stroke="#c28a2f" stroke-width="4"/><path stroke="#efe6cf" stroke-width="4" d="M32 2v18M32 44v18M2 32h18M44 32h18"/></svg>',
+  bruxa:'<svg viewBox="0 0 64 64"><path fill="#6b4fa0" d="M32 2l12 30H20z"/><ellipse cx="32" cy="34" rx="26" ry="6" fill="#4b3576"/><path fill="#2f3a33" d="M14 42h36l-4 18H18z"/><circle cx="26" cy="40" r="4" fill="#7fbf8a"/><circle cx="36" cy="38" r="3" fill="#7fbf8a"/></svg>',
+  cupido:'<svg viewBox="0 0 64 64"><path fill="#d8443b" d="M32 56L8 32C0 22 8 8 20 10c6 1 10 6 12 10 2-4 6-9 12-10 12-2 20 12 12 22z"/><path stroke="#efe6cf" stroke-width="3" d="M4 58L58 6"/><path fill="#efe6cf" d="M58 6l-12 2 10 10z"/></svg>',
+  bobo:'<svg viewBox="0 0 64 64"><path fill="#c2a02f" d="M8 44L4 12l18 18 10-26 10 26 18-18-4 32z"/><circle cx="4" cy="12" r="4" fill="#d8443b"/><circle cx="32" cy="4" r="4" fill="#5a6bd6"/><circle cx="60" cy="12" r="4" fill="#2f9a6c"/><rect x="8" y="44" width="48" height="10" rx="4" fill="#7a5a1f"/></svg>',
+  aldeao:'<svg viewBox="0 0 64 64"><path fill="#b0603a" d="M6 30L32 8l26 22z"/><rect x="12" y="30" width="40" height="28" fill="#d8c79c"/><rect x="27" y="40" width="10" height="18" fill="#6b4a2b"/><rect x="16" y="36" width="8" height="8" fill="#f3d36b"/></svg>',
+  back:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#f3e7c4"/><circle cx="42" cy="26" r="22" fill="#26362e"/></svg>',
+};
+const TEAM = { lobos: 'Time dos lobos', vila: 'Time da vila', bobo: 'Joga sozinho' };
+const WIN = { vila: ['A vila venceu!', 'Todos os lobisomens foram eliminados.'], lobos: ['Os lobos venceram!', 'A vila não resistiu à lua cheia.'],
+  bobo: ['O Bobo venceu!', 'A vila caiu na brincadeira e eliminou o Bobo.'], casal: ['O casal venceu!', 'O amor proibido sobreviveu a tudo.'], ninguem: ['Ninguém sobrou…', 'A vila ficou vazia.'] };
+
+// ===== Armazenamento: Firebase ou local (demonstração) =====
+function localStore() {
+  const db = {}; const subs = {};
+  const get = (path) => path.split('/').reduce((o, k) => o == null ? undefined : o[k], db);
+  const put = (path, val) => { const ks = path.split('/'); let o = db; ks.slice(0, -1).forEach(k => { if (o[k] == null || typeof o[k] !== 'object') o[k] = {}; o = o[k]; }); if (val == null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = JSON.parse(JSON.stringify(val)); };
+  const notify = (code) => setTimeout(() => (subs[code] || []).forEach(cb => cb(JSON.parse(JSON.stringify(get('games/' + code) || null)))), 0);
+  const codeOf = p => p.split('/')[1];
+  return {
+    kind: 'local',
+    async exists(code) { return !!get('games/' + code); },
+    subscribe(code, cb) { (subs[code] = subs[code] || []).push(cb); notify(code); },
+    async set(path, val) { put(path, val); notify(codeOf(path)); },
+    async update(path, obj) { Object.keys(obj).forEach(k => put(path + '/' + k, obj[k])); notify(codeOf(path)); },
+    async transact(code, fn) { const cur = JSON.parse(JSON.stringify(get('games/' + code) || null)); const n = fn(cur); if (n !== undefined) { put('games/' + code, n); notify(code); } },
+  };
+}
+function firebaseStore(cfg) {
+  firebase.initializeApp(cfg);
+  const db = firebase.database();
+  return {
+    kind: 'firebase',
+    async exists(code) { const s = await db.ref('games/' + code + '/meta').get(); return s.exists(); },
+    subscribe(code, cb) { db.ref('games/' + code).on('value', s => cb(s.val())); },
+    set(path, val) { return db.ref(path).set(val); },
+    update(path, obj) { return db.ref(path).update(obj); },
+    transact(code, fn) { return db.ref('games/' + code).transaction(cur => cur === null ? cur : fn(cur), null, false); },
+  };
+}
+function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+
+// ===== Estado do app =====
+const hp = new URLSearchParams(location.hash.slice(1));
+let cfg = FIREBASE_CONFIG;
+if (!cfg && hp.get('c')) { try { cfg = b64d(hp.get('c')); LS.set('uivo_cfg', JSON.stringify(cfg)); } catch (e) {} }
+if (!cfg) { try { cfg = JSON.parse(LS.get('uivo_cfg') || 'null'); } catch (e) {} }
+let me = LS.get('uivo_pid'); if (!me) { me = 'p' + rid(10); LS.set('uivo_pid', me); }
+let myName = LS.get('uivo_name') || '';
+let store = null, code = hp.get('g') || '', G = null, demo = false;
+let ui = { sel: [], screen: 'home', err: '', witchSave: false, witchKill: '', setupErr: '' };
+
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+function setHash() { const p = new URLSearchParams(); if (code) p.set('g', code); if (cfg && !FIREBASE_CONFIG) p.set('c', b64e(cfg)); history.replaceState(null, '', '#' + p.toString()); }
+function inviteLink() { const p = new URLSearchParams(); p.set('g', code); if (cfg && !FIREBASE_CONFIG) p.set('c', b64e(cfg)); return location.origin + location.pathname + '#' + p.toString(); }
+
+function parseConfig(txt) {
+  const o = {}; const re = /["']?(\w+)["']?\s*:\s*["']([^"']+)["']/g; let m;
+  while ((m = re.exec(txt))) o[m[1]] = m[2];
+  return o;
+}
+
+async function connect() {
+  if (demo) { store = localStore(); return; }
+  if (!cfg) { ui.screen = 'setup'; render(); return; }
+  try {
+    await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+    await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js');
+    store = firebaseStore(cfg);
+  } catch (e) { ui.setupErr = 'Não consegui carregar o Firebase. Verifique a internet e a configuração.'; ui.screen = 'setup'; render(); return; }
+  if (code) join(code, true); else { ui.screen = 'home'; render(); }
+}
+
+function watch(c) {
+  code = c; setHash(); ui.screen = 'game';
+  store.subscribe(c, g => { G = g; onState(); });
+}
+function onState() {
+  if (G && G.meta && ui.lastPhaseKey !== G.meta.phase + G.meta.round) { ui.lastPhaseKey = G.meta.phase + G.meta.round; ui.sel = []; ui.witchSave = false; ui.witchKill = ''; window.scrollTo(0, 0); }
+  render(); tryAdvance(); if (demo) botsAct();
+}
+function tryAdvance() {
+  if (!G || !G.meta || G.meta.phase === 'lobby' || G.meta.phase === 'end') return;
+  const test = advance(JSON.parse(JSON.stringify(G)));
+  if (test) store.transact(code, cur => { const n = advance(cur); return n === undefined ? undefined : n; });
+}
+
+async function createGame() {
+  if (!myName.trim()) { ui.err = 'Digite seu nome.'; render(); return; }
+  let c; for (let i = 0; i < 5; i++) { c = rid(4).toUpperCase(); if (!(await store.exists(c))) break; }
+  await store.set('games/' + c, { meta: { phase: 'lobby', round: 0, creator: me, created: Date.now() }, players: { [me]: { name: myName.trim(), joined: Date.now() } } });
+  watch(c);
+}
+async function join(c, silent) {
+  c = (c || '').trim().toUpperCase();
+  if (!c) return;
+  if (!(await store.exists(c))) { ui.err = 'Partida ' + c + ' não encontrada.'; code = ''; setHash(); ui.screen = 'home'; render(); return; }
+  watch(c);
+}
+async function enterLobby() {
+  if (!myName.trim()) { ui.err = 'Digite seu nome.'; render(); return; }
+  ui.err = '';
+  await store.set(`games/${code}/players/${me}`, { name: myName.trim().slice(0, 18), joined: Date.now() });
+}
+
+// ===== Ações =====
+const act = (stage, val) => store.set(`games/${code}/actions/${G.meta.round}/${stage}/${me}`, val);
+const isCreator = () => G && G.meta && G.meta.creator === me;
+function comp() { const n = pids(G).length; return G.comp || suggestComp(n); }
+
+const handlers = {
+  demo() { demo = true; cfg = null; store = localStore(); myName = myName || 'Você'; startDemo(); },
+  saveCfg() {
+    const o = parseConfig(document.getElementById('cfgtxt').value);
+    const dbu = document.getElementById('dburl').value.trim();
+    if (dbu) o.databaseURL = dbu;
+    if (!o.apiKey || !o.projectId) { ui.setupErr = 'Não encontrei apiKey e projectId no texto colado.'; render(); return; }
+    if (!o.databaseURL) { ui.setupErr = 'Falta o databaseURL. Crie o Realtime Database e cole o endereço dele no campo abaixo.'; render(); return; }
+    cfg = { apiKey: o.apiKey, authDomain: o.authDomain, databaseURL: o.databaseURL, projectId: o.projectId, appId: o.appId };
+    LS.set('uivo_cfg', JSON.stringify(cfg)); setHash(); ui.setupErr = ''; connect();
+  },
+  resetCfg() { cfg = null; LS.set('uivo_cfg', 'null'); location.hash = ''; location.reload(); },
+  create() { myName = document.getElementById('nm').value; LS.set('uivo_name', myName); createGame(); },
+  joinCode() { myName = document.getElementById('nm').value; LS.set('uivo_name', myName); join(document.getElementById('cd').value); },
+  enter() { myName = document.getElementById('nm').value; LS.set('uivo_name', myName); enterLobby(); },
+  leaveGame() { code = ''; G = null; setHash(); ui.screen = 'home'; location.reload(); },
+  copy() { const l = inviteLink(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast('Link copiado!'), () => { prompt('Copie o link:', l); }); },
+  inc(e) { const r = e.dataset.r, c = Object.assign({}, comp()); c[r] = (c[r] || 0) + 1; if (['vidente','medico','cacador','bruxa','cupido','bobo'].includes(r)) c[r] = Math.min(c[r], 1); store.set(`games/${code}/comp`, c); },
+  dec(e) { const r = e.dataset.r, c = Object.assign({}, comp()); c[r] = Math.max(0, (c[r] || 0) - 1); store.set(`games/${code}/comp`, c); },
+  suggest() { store.set(`games/${code}/comp`, null); },
+  start() { const g = JSON.parse(JSON.stringify(G)); g.comp = comp(); startGame(g); store.set('games/' + code, g); },
+  pick(e) {
+    const p = e.dataset.p, max = +e.dataset.max || 1;
+    if (ui.sel.includes(p)) ui.sel = ui.sel.filter(x => x !== p);
+    else { ui.sel.push(p); if (ui.sel.length > max) ui.sel.shift(); }
+    render();
+  },
+  confirmNight() {
+    const role = roleOf(G, me);
+    if (role === 'cupido' && G.meta.round === 1) act('night', { a: ui.sel[0], b: ui.sel[1] });
+    else act('night', { target: ui.sel[0] || '' });
+  },
+  witchSave() { ui.witchSave = !ui.witchSave; render(); },
+  witchKill(e) { ui.witchKill = ui.witchKill === e.dataset.p ? '' : e.dataset.p; render(); },
+  confirmWitch() { act('witch', { save: ui.witchSave, kill: ui.witchKill }); },
+  sleep() { act('witch', { ok: true }); },
+  shoot() { act('hunter', { target: ui.sel[0] || '' }); },
+  noShoot() { act('hunter', { target: '' }); },
+  call() { const k = `games/${code}/calls/${G.meta.round}/${me}`; const on = G.calls && G.calls[G.meta.round] && G.calls[G.meta.round][me]; store.set(k, on ? null : true); },
+  vote() { act('vote', { target: ui.sel[0] || 'skip' }); },
+  skipVote() { act('vote', { target: 'skip' }); },
+  again() { const g = JSON.parse(JSON.stringify(G)); Object.values(g.players).forEach(p => { delete p.role; delete p.alive; }); ['actions','calls','lovers','night','winner','log','state'].forEach(k => delete g[k]); g.meta = { phase: 'lobby', round: 0, creator: g.meta.creator, created: Date.now() }; store.set('games/' + code, g); },
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && handlers[b.dataset.a] && !b.disabled) handlers[b.dataset.a](b); });
+// segurar para revelar o papel
+const show = (e, on) => { const c = e.target.closest('.card'); if (c) c.classList.toggle('show', on); };
+document.addEventListener('pointerdown', e => show(e, true));
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, e => { document.querySelectorAll('.card.show').forEach(c => c.classList.remove('show')); }));
+document.addEventListener('contextmenu', e => { if (e.target.closest('.card')) e.preventDefault(); });
+
+// ===== Telas =====
+const av = p => { const i = pids(G).indexOf(p); return `<span class="av" style="background:${COLORS[i % COLORS.length]}">${esc((nameOf(G, p) || '?')[0].toUpperCase())}</span>`; };
+function plist(list, opts = {}) {
+  return `<div class="plist">${list.map(p => `<button class="pl${ui.sel.includes(p) ? ' sel' : ''}${G.players[p].alive === false && !opts.live ? ' dead' : ''}" ${opts.act ? `data-a="${opts.act}" data-p="${p}" data-max="${opts.max || 1}"` : 'disabled style="opacity:1;cursor:default"'}>${av(p)}<span class="nm">${esc(nameOf(G, p))}${p === me ? ' (você)' : ''}</span><span class="tag">${opts.tag ? esc(opts.tag(p)) : ''}</span></button>`).join('')}</div>`;
+}
+function topbar(title) { return `<div class="top"><div class="moon"></div><div class="ph">${esc(title)}</div><div class="small mute">${esc(code)}</div></div>`; }
+function progress(label) { const n = needed(G); const pct = n.total ? Math.round(100 * n.done / n.total) : 0; return `<div class="panel"><div class="small mute">${esc(label)}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="small">${n.done} de ${n.total}</div></div>`; }
+
+function roleCard() {
+  const r = roleOf(G, me); if (!r) return '';
+  const R = ROLES[r];
+  let extra = '';
+  if (r === 'lobo') { const others = pids(G).filter(p => p !== me && roleOf(G, p) === 'lobo'); extra += `<p><b>${others.length ? 'Sua matilha: ' + others.map(p => esc(nameOf(G, p)) + (G.players[p].alive ? '' : ' (morto)')).join(', ') : 'Você é o único lobo.'}</b></p>`; }
+  const L = lovers(G); if (L && L.includes(me)) { const o = L[0] === me ? L[1] : L[0]; extra += `<p><b>Apaixonado(a) por ${esc(nameOf(G, o))}.</b> Se um morrer, o outro também morre.</p>`; }
+  if (r === 'bruxa') extra += `<p class="small">Poção de vida: ${G.state && G.state.potLife ? 'disponível' : 'usada'} · Poção de morte: ${G.state && G.state.potDeath ? 'disponível' : 'usada'}</p>`;
+  if (r === 'vidente') { const h = seerHistory(); if (h.length) extra += h.map(x => `<p class="seer">Noite ${x.r}: ${esc(x.name)} ${x.wolf ? '<b style="color:#d8443b">é lobisomem</b>' : 'não é lobisomem'}</p>`).join(''); }
+  return `<div class="card"><div class="cover">${ICON.back}<div><b>Segure para ver seu papel</b><div class="small" style="color:#a9b2a3">Esconda a tela dos outros</div></div></div>
+  <div class="face">${ICON[r]}<div class="team">${TEAM[R.team]}</div><h2>${R.name}</h2><p>${R.short}</p><p class="small">${R.win}</p>${extra}</div></div>`;
+}
+function seerHistory() {
+  const out = []; if (!G.actions) return out;
+  Object.keys(G.actions).forEach(r => { const a = G.actions[r] && G.actions[r].night && G.actions[r].night[me]; if (a && a.target && roleOf(G, me) === 'vidente' && G.players[a.target]) out.push({ r, name: nameOf(G, a.target), wolf: roleOf(G, a.target) === 'lobo' }); });
+  return out;
+}
+function newsBlock() {
+  const n = G.meta.news; if (!n) return '';
+  const log = vals(G.log).slice(-3).filter(l => l.r == G.meta.round || l.r == G.meta.round - 1);
+  if (!log.length) return '';
+  return log.map(l => `<div class="news">${esc(l.t)}</div>`).join('');
+}
+const vals = o => (o ? (Array.isArray(o) ? o.filter(x => x != null) : Object.values(o)) : []);
+
+function screenSetup() {
+  return `<div class="wrap"><h1>Configurar</h1>
+  <p>Para cada pessoa jogar no próprio celular, o Uivo usa um banco de dados gratuito do Firebase (Google). Você faz isso <b>uma vez só</b>. Depois, o link de convite já leva a configuração para todo mundo.</p>
+  <div class="panel small"><ol style="margin:0;padding-left:20px">
+  <li>Em console.firebase.google.com, crie um projeto (pode desligar o Analytics).</li>
+  <li>No menu Build, abra <b>Realtime Database</b> e clique em Criar banco de dados, no modo de teste.</li>
+  <li>Na engrenagem (Configurações do projeto), adicione um app <b>Web</b> (ícone &lt;/&gt;).</li>
+  <li>Copie o bloco <code>firebaseConfig</code> e cole abaixo.</li></ol></div>
+  <textarea id="cfgtxt" placeholder='const firebaseConfig = { apiKey: "...", ... };'></textarea>
+  <p class="small mute" style="margin-top:10px">Se o bloco não tiver databaseURL, cole aqui o endereço que aparece no topo do Realtime Database:</p>
+  <input id="dburl" placeholder="https://seu-projeto-default-rtdb.firebaseio.com">
+  ${ui.setupErr ? `<p class="err">${esc(ui.setupErr)}</p>` : ''}
+  <button class="big" data-a="saveCfg">Salvar e continuar</button>
+  <button class="big ghost" data-a="demo">Testar sozinho com bots</button></div>`;
+}
+function hero() {
+  return `<div class="hero"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs><radialGradient id="sky" cx="70%" cy="25%" r="80%"><stop offset="0" stop-color="#2f4a3f"/><stop offset="1" stop-color="#0e1512"/></radialGradient>
+  <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f3e7c4" stop-opacity=".5"/><stop offset="1" stop-color="#f3e7c4" stop-opacity="0"/></radialGradient></defs>
+  <rect width="400" height="300" fill="url(#sky)"/>
+  <circle cx="290" cy="80" r="90" fill="url(#glow)"/><circle cx="290" cy="80" r="42" fill="#f3e7c4"/><circle cx="276" cy="70" r="7" fill="#e2d3a6"/><circle cx="302" cy="94" r="5" fill="#e2d3a6"/>
+  <g fill="#f3e7c4" opacity=".7"><circle cx="40" cy="40" r="1.4"/><circle cx="90" cy="70" r="1"/><circle cx="150" cy="30" r="1.6"/><circle cx="200" cy="90" r="1"/><circle cx="360" cy="160" r="1.2"/><circle cx="60" cy="120" r="1"/></g>
+  <path fill="#15211b" d="M0 210l30-60 20 40 25-70 25 70 20-45 30 65 25-55 25 50 20-40 30 60 25-75 30 75 25-50 25 60 20-35 25 45V300H0z"/>
+  <path fill="#0a100d" d="M0 250h40v-20l20-16 20 16v20h30v-34l24-20 24 20v34h40v-14l16-12 16 12v14h60v-26l22-18 22 18v26h66V300H0z"/>
+  <g fill="#f3c453"><rect x="54" y="236" width="6" height="7"/><rect x="128" y="226" width="7" height="8"/><rect x="290" y="240" width="6" height="7"/></g>
+  <path fill="#0a100d" d="M196 214l6-14 4 8 8-4 2 10 10 6-4 10h-24z"/><path fill="#0a100d" d="M203 199l-1-8 6 6z"/>
+  </svg><div class="t"><h1>Uivo</h1><p>Lobisomem pelo celular · 6 a 13 jogadores</p></div></div>`;
+}
+function screenHome() {
+  return hero() + `<div class="wrap">
+  <label class="small mute" for="nm">Seu nome</label><input id="nm" maxlength="18" value="${esc(myName)}" placeholder="Como te chamam na mesa">
+  ${ui.err ? `<p class="err">${esc(ui.err)}</p>` : ''}
+  <button class="big" data-a="create">Criar partida</button>
+  <div class="panel"><label class="small mute" for="cd">Tem um código?</label>
+  <div class="row" style="margin-top:6px"><input id="cd" maxlength="4" placeholder="ABCD" style="text-transform:uppercase"><button data-a="joinCode" style="flex:0 0 auto">Entrar</button></div></div>
+  <button class="big ghost" data-a="demo">Testar sozinho com bots</button>
+  ${cfg && !FIREBASE_CONFIG ? '<p class="small mute" style="text-align:center;margin-top:20px"><button class="ghost small" data-a="resetCfg" style="min-height:40px">Trocar configuração do Firebase</button></p>' : ''}
+  </div>`;
+}
+function screenLobby() {
+  const ps = pids(G), n = ps.length, inGame = !!G.players[me], c = comp();
+  const err = compValid(c, n);
+  const vil = Math.max(0, n - specialsCount(c));
+  let h = topbar('Sala de espera') + `<div class="wrap">`;
+  if (!inGame) {
+    h += `<h2>Entrar na partida</h2><input id="nm" maxlength="18" value="${esc(myName)}" placeholder="Seu nome">${ui.err ? `<p class="err">${esc(ui.err)}</p>` : ''}<button class="big" data-a="enter">Entrar</button>`;
+  } else {
+    h += `<div class="code">${esc(code)}</div><p class="mute small" style="text-align:center">Mande o link para quem vai jogar</p>
+    <div class="row"><button data-a="copy">Copiar link</button><a href="https://wa.me/?text=${encodeURIComponent('Bora jogar Uivo! Entra aqui: ' + inviteLink())}" style="flex:1;text-decoration:none"><button class="ghost" style="width:100%">WhatsApp</button></a></div>`;
+  }
+  h += `<h3 style="margin-top:22px">Jogadores (${n})</h3>` + plist(ps, { tag: p => p === G.meta.creator ? 'anfitrião' : '' });
+  h += `<h3 style="margin-top:22px">Papéis</h3><div class="comp">` + SPECIALS.map(r => `<div class="cr">${ICON[r]}<span>${ROLES[r].name}</span>${isCreator() ? `<button class="ghost" data-a="dec" data-r="${r}" aria-label="menos">−</button>` : ''}<b>${c[r] || 0}</b>${isCreator() ? `<button class="ghost" data-a="inc" data-r="${r}" aria-label="mais">+</button>` : ''}</div>`).join('') +
+    `<div class="cr">${ICON.aldeao}<span>Aldeão</span><b>${vil}</b></div></div>`;
+  if (isCreator()) {
+    h += `<p class="small mute">${G.comp ? 'Composição personalizada.' : 'Sugestão automática para ' + n + ' jogadores.'} ${G.comp ? '<button class="ghost" data-a="suggest" style="min-height:36px;padding:4px 12px;font-size:14px">Voltar à sugestão</button>' : ''}</p>`;
+    h += `<div class="sticky">${err ? `<p class="err small">${esc(err)}</p>` : ''}<button class="big" data-a="start" ${err ? 'disabled' : ''}>Começar a noite</button></div>`;
+  } else if (inGame) h += `<p class="mute" style="text-align:center;margin-top:20px">Aguardando o anfitrião começar…</p>`;
+  return h + `</div>`;
+}
+
+function screenNight() {
+  const r = G.meta.round, role = roleOf(G, me), mine = acts(G, r, 'night')[me], alive = alivePids(G);
+  let h = topbar('Noite ' + r) + `<div class="wrap">` + newsBlock() + roleCard();
+  if (mine) {
+    if (role === 'vidente' && mine.target) { const w = roleOf(G, mine.target) === 'lobo'; h += `<div class="panel"><h3>${esc(nameOf(G, mine.target))}</h3><p>${w ? '<b style="color:var(--acc)">É lobisomem!</b>' : 'Não é lobisomem.'}</p></div>`; }
+    if (role === 'lobo') h += wolfBoard();
+    return h + progress('Esperando a vila fazer suas escolhas…') + `<p class="small mute" style="text-align:center">Guarde o celular e espere o amanhecer.</p></div>`;
+  }
+  let title, sub, list, max = 1;
+  if (role === 'lobo') { title = 'Escolham a vítima'; sub = 'Combine com a matilha. Se empatar, a sorte decide.'; list = alive.filter(p => roleOf(G, p) !== 'lobo'); }
+  else if (role === 'vidente') { title = 'Quem você quer investigar?'; sub = 'Você verá a resposta na hora.'; list = alive.filter(p => p !== me); }
+  else if (role === 'medico') { title = 'Quem você vai proteger?'; sub = G.state.doctorLast ? 'Não pode repetir ' + nameOf(G, G.state.doctorLast) + ' esta noite.' : 'Pode ser você mesmo.'; list = alive.filter(p => p !== G.state.doctorLast); }
+  else if (role === 'cupido' && r === 1) { title = 'Escolha o casal'; sub = 'Toque em duas pessoas. Pode incluir você.'; list = alive; max = 2; }
+  else { title = 'Em quem você desconfia?'; sub = 'Só para registro: não afeta o jogo. Todos tocam no celular à noite, para ninguém se entregar.'; list = alive.filter(p => p !== me); }
+  h += `<h2>${title}</h2><p class="mute">${sub}</p>`;
+  if (role === 'lobo') h += wolfBoard();
+  h += plist(list, { act: 'pick', max });
+  const ok = ui.sel.length === max;
+  h += `<div class="sticky"><button class="big" data-a="confirmNight" ${ok ? '' : 'disabled'}>Confirmar</button></div>`;
+  return h + `</div>`;
+}
+function wolfBoard() {
+  const a = acts(G, G.meta.round, 'night');
+  const pack = alivePids(G).filter(p => roleOf(G, p) === 'lobo' && p !== me);
+  if (!pack.length) return '';
+  return `<div class="panel small"><b>Escolhas da matilha</b>${pack.map(p => `<div>${esc(nameOf(G, p))}: ${a[p] && a[p].target ? esc(nameOf(G, a[p].target)) : '<span class="mute">decidindo…</span>'}</div>`).join('')}</div>`;
+}
+function screenWitch() {
+  const r = G.meta.round, role = roleOf(G, me), mine = acts(G, r, 'witch')[me];
+  let h = topbar('Noite ' + r) + `<div class="wrap">` + roleCard();
+  if (mine) return h + progress('A noite continua…') + `</div>`;
+  if (role !== 'bruxa') return h + `<p class="mute" style="text-align:center;margin-top:20px">A noite ainda não acabou.</p><button class="lune" data-a="sleep">Continuar dormindo</button></div>`;
+  const v = G.night && G.night.victim;
+  h += `<h2>Hora das poções</h2><p>${v ? `Os lobos atacaram <b>${esc(nameOf(G, v))}</b>.` : 'Os lobos não atacaram ninguém.'}</p>`;
+  if (v && G.state.potLife) h += `<button class="pl${ui.witchSave ? ' sel' : ''}" data-a="witchSave">${ICON.medico.replace('<svg', '<svg width="34" height="34"')}<span class="nm">Usar poção de vida em ${esc(nameOf(G, v))}</span></button>`;
+  else h += `<p class="small mute">Poção de vida: ${G.state.potLife ? 'sem alvo esta noite' : 'já usada'}.</p>`;
+  if (G.state.potDeath) { h += `<h3 style="margin-top:18px">Poção de morte (opcional)</h3><div class="plist">` + alivePids(G).filter(p => p !== me).map(p => `<button class="pl${ui.witchKill === p ? ' sel' : ''}" data-a="witchKill" data-p="${p}">${av(p)}<span class="nm">${esc(nameOf(G, p))}</span></button>`).join('') + `</div>`; }
+  else h += `<p class="small mute">Poção de morte: já usada.</p>`;
+  h += `<div class="sticky"><button class="big" data-a="confirmWitch">${ui.witchSave || ui.witchKill ? 'Confirmar' : 'Não usar nada'}</button></div>`;
+  return h + `</div>`;
+}
+function screenHunter() {
+  const h0 = G.meta.hunter;
+  let h = topbar('O último tiro') + `<div class="wrap">` + newsBlock();
+  if (h0 === me && !acts(G, G.meta.round, 'hunter')[me]) {
+    h += `<h2>Você era o Caçador</h2><p>Antes de cair, escolha quem leva junto.</p>` + plist(alivePids(G), { act: 'pick' }) +
+      `<div class="sticky"><div class="row"><button class="ghost" data-a="noShoot">Não atirar</button><button data-a="shoot" ${ui.sel.length ? '' : 'disabled'}>Atirar</button></div></div>`;
+  } else h += `<h2>${esc(nameOf(G, h0))} era o Caçador</h2><p class="mute">Está mirando o último tiro…</p>`;
+  return h + `</div>`;
+}
+function screenDay() {
+  const r = G.meta.round, called = G.calls && G.calls[r] && G.calls[r][me];
+  let h = topbar('Dia ' + r) + `<div class="wrap">` + newsBlock() + roleCard();
+  h += `<h3>Vivos</h3>` + plist(alivePids(G));
+  h += `<p class="mute">Conversem e desconfiem. Quando metade da vila pedir, abre a votação.</p>`;
+  h += progress('Pedidos de votação');
+  h += `<div class="sticky"><button class="big${called ? ' ghost' : ''}" data-a="call">${called ? 'Cancelar meu pedido' : 'Chamar votação'}</button></div>`;
+  return h + `</div>`;
+}
+function screenVote() {
+  const r = G.meta.round, mine = acts(G, r, 'vote')[me];
+  let h = topbar('Votação') + `<div class="wrap">` + roleCard();
+  if (mine) return h + `<div class="panel">Seu voto: <b>${mine.target === 'skip' ? 'ninguém' : esc(nameOf(G, mine.target))}</b></div>` + progress('Votos') + `</div>`;
+  h += `<h2>Quem sai da vila?</h2><p class="mute">Empate ou maioria em “ninguém” = ninguém sai.</p>` + plist(alivePids(G).filter(p => p !== me), { act: 'pick' });
+  h += `<div class="sticky"><div class="row"><button class="ghost" data-a="skipVote">Ninguém</button><button data-a="vote" ${ui.sel.length ? '' : 'disabled'}>Votar</button></div></div>`;
+  return h + `</div>`;
+}
+function screenDead() {
+  let h = topbar('Você morreu') + `<div class="wrap"><p class="mute">Agora você é um fantasma: vê tudo, mas não pode falar nem dar dicas.</p>` + newsBlock();
+  const ph = { night: 'A noite está acontecendo', witch: 'A bruxa está agindo', hunter: 'O caçador está mirando', day: 'A vila está conversando', vote: 'A vila está votando' }[G.meta.phase] || '';
+  h += progress(ph);
+  if (G.meta.phase === 'hunter' && G.meta.hunter === me) return screenHunter();
+  h += `<h3>Papéis</h3>` + plist(pids(G), { tag: p => ROLES[roleOf(G, p)].name });
+  const L = lovers(G); if (L) h += `<p class="small">Casal: ${esc(nameOf(G, L[0]))} e ${esc(nameOf(G, L[1]))}</p>`;
+  return h + `</div>`;
+}
+function screenEnd() {
+  const w = G.winner || { team: 'ninguem' }, [t, s] = WIN[w.team] || WIN.ninguem;
+  let h = topbar('Fim de jogo') + `<div class="wrap"><div class="win"><h1>${t}</h1><p>${s}</p></div>` + (isCreator() ? `<button class="big" data-a="again" style="margin-bottom:10px">Jogar de novo</button>` : `<p class="mute small" style="text-align:center">O anfitrião pode começar outra partida.</p>`);
+  h += `<h3>Quem era quem</h3>` + plist(pids(G), { tag: p => ROLES[roleOf(G, p)].name });
+  const L = lovers(G); if (L) h += `<p class="small">Casal do Cupido: ${esc(nameOf(G, L[0]))} e ${esc(nameOf(G, L[1]))}</p>`;
+  const sus = {}; Object.values(G.actions || {}).forEach(r => { const n = r && r.night; if (n) Object.keys(n).forEach(p => { const ro = roleOf(G, p); if (['aldeao', 'cacador', 'bruxa', 'bobo'].includes(ro) || (ro === 'cupido')) { const t = n[p].target; if (t) sus[t] = (sus[t] || 0) + 1; } }); });
+  const top = Object.keys(sus).sort((a, b) => sus[b] - sus[a]).slice(0, 3);
+  if (top.length) h += `<h3>Termômetro de desconfiança</h3><p class="small mute">Quem a vila mais apontou durante as noites.</p>` + plist(top, { live: 1, tag: p => sus[p] + (sus[p] > 1 ? ' votos' : ' voto') });
+  h += `<h3>O que aconteceu</h3><ol class="log">${vals(G.log).map(l => `<li>${esc(l.t)}</li>`).join('')}</ol>`;
+  return h + `</div>`;
+}
+
+function render() {
+  const ae = document.activeElement, keep = ae && ae.id && ae.tagName === 'INPUT' ? { id: ae.id, v: ae.value, s: ae.selectionStart } : null;
+  let html, night = true;
+  if (ui.screen === 'setup') html = screenSetup();
+  else if (ui.screen === 'home' || !G) html = screenHome();
+  else {
+    const ph = G.meta.phase, p = G.players[me];
+    night = ['night', 'witch', 'lobby'].includes(ph);
+    if (ph === 'lobby') html = screenLobby();
+    else if (ph === 'end') html = screenEnd();
+    else if (!p) html = topbar('Partida em andamento') + `<div class="wrap"><p>Esta partida já começou. Espere a próxima rodada.</p>${progress('Andamento')}</div>`;
+    else if (!p.alive) html = screenDead();
+    else html = { night: screenNight, witch: screenWitch, hunter: screenHunter, day: screenDay, vote: screenVote }[ph]();
+  }
+  document.body.className = night ? 'night' : 'day';
+  $app.innerHTML = html;
+  if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
+}
+
+// ===== Demonstração com bots =====
+const BOT_NAMES = ['Ana', 'Beto', 'Carla', 'Duda', 'Edu', 'Fê', 'Gabi', 'Hugo', 'Iara', 'Juca', 'Lia', 'Mano'];
+async function startDemo() {
+  await createGame();
+  const bots = BOT_NAMES.slice(0, 6).map((n, i) => ['bot' + i, { name: n, joined: Date.now() + i + 1, bot: true }]);
+  for (const [id, p] of bots) await store.set(`games/${code}/players/${id}`, p);
+}
+const botTimers = {};
+function botsAct() {
+  if (!G || !G.meta) return;
+  const r = G.meta.round, ph = G.meta.phase, alive = alivePids(G);
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  const later = (key, fn) => { if (botTimers[key]) return; botTimers[key] = setTimeout(() => { fn(); }, 700 + Math.random() * 1600); };
+  const set = (id, stage, v) => store.set(`games/${code}/actions/${r}/${stage}/${id}`, v);
+  pids(G).filter(p => G.players[p].bot).forEach(id => {
+    const role = roleOf(G, id);
+    if (ph === 'hunter' && G.meta.hunter === id) later(id + r + ph, () => set(id, 'hunter', { target: rnd(alive) || '' }));
+    if (!G.players[id].alive) return;
+    const others = alive.filter(p => p !== id);
+    if (ph === 'night' && !acts(G, r, 'night')[id]) later(id + r + ph, () => {
+      if (role === 'lobo') set(id, 'night', { target: rnd(alive.filter(p => roleOf(G, p) !== 'lobo')) });
+      else if (role === 'cupido' && r === 1) { const a = rnd(alive), b = rnd(alive.filter(p => p !== a)); set(id, 'night', { a, b }); }
+      else if (role === 'medico') set(id, 'night', { target: rnd(alive.filter(p => p !== G.state.doctorLast)) });
+      else set(id, 'night', { target: rnd(others) });
+    });
+    if (ph === 'witch' && !acts(G, r, 'witch')[id]) later(id + r + ph, () => set(id, 'witch', role === 'bruxa' ? { save: Math.random() < .5, kill: Math.random() < .25 ? rnd(others) : '' } : { ok: true }));
+    if (ph === 'day') later(id + r + ph, () => store.set(`games/${code}/calls/${r}/${id}`, true));
+    if (ph === 'vote' && !acts(G, r, 'vote')[id]) later(id + r + ph, () => set(id, 'vote', { target: Math.random() < .15 ? 'skip' : rnd(others) }));
+  });
+}
+
+// ===== Início =====
+if (hp.get('demo') !== null) handlers.demo(); else connect();
+render();
+}
+</script>
+</body>
+</html>
