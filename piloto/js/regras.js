@@ -40,7 +40,7 @@ export function sugestao(n, modo = 'classico') {
 export const elenco = g => (g.elenco && Object.keys(g.elenco).length ? g.elenco : sugestao(pids(g).length, regras(g).modo));
 export const especiais = c => ORDEM.filter(r => r !== 'morador').reduce((s, r) => s + (c[r] || 0), 0);
 export function erroElenco(c, n, modo = 'classico') {
-  if (n < 4) return `Faltam ${4 - n} para começar.`;
+  if (n < 4) return `${(4 - n) > 1 ? 'Faltam' : 'Falta'} ${4 - n} para começar.`;
   if (n > 16) return 'A roda é de até 16 pessoas.';
   const a = ['lobo', 'cuca', 'seco'].reduce((s, r) => s + (c[r] || 0), 0);
   if (!a) return 'Precisa de pelo menos uma assombração.';

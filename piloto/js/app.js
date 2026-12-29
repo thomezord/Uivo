@@ -49,7 +49,7 @@ let chave = '';
 function pinta() {
   const g = X.g, k = X.tela + (X.tela === 'jogo' && g ? g.meta.seq + (X.modo === 'umso' ? X.ui.aberto + vez() : '') : ''), mudou = k !== chave; chave = k;
   document.body.className = [X.conf.grande && 'grande', X.conf.calmo && 'calmo', X.modo === 'tv' && X.tela === 'jogo' && 'na-tv'].filter(Boolean).join(' ');
-  pintar(ap, `<div class="palco-g" data-k="${esc(k)}">${tela()}</div>${X.tela === 'jogo' && X.ui.cena ? T.cena(X) : ''}${X.tela === 'jogo' && X.ui.festaOn ? T.festa(X) : ''}${X.ui.papel ? T.detalhe(X) : ''}${X.ui.menu ? T.menu(X) : ''}${X.aviso ? `<div class="torrada" data-k="tor">${esc(X.aviso)}</div>` : ''}`);
+  pintar(ap, `<div class="palco-g" data-k="${esc(k)}" ${(X.tela === 'jogo' && (X.ui.cena || X.ui.festaOn)) || X.ui.papel || X.ui.menu ? 'inert' : ''}>${tela()}</div>${X.tela === 'jogo' && X.ui.cena ? T.cena(X) : ''}${X.tela === 'jogo' && X.ui.festaOn ? T.festa(X) : ''}${X.ui.papel ? T.detalhe(X) : ''}${X.ui.menu ? T.menu(X) : ''}${X.aviso ? `<div class="torrada" data-k="tor">${esc(X.aviso)}</div>` : ''}`);
   if (mudou) window.scrollTo(0, 0);
   qr(); tique();
 }
@@ -142,7 +142,7 @@ function avancar(forca) { const s = X.g && X.g.meta.seq, c = X.code; if (!X.rede
 const proximo = new Map();
 function robos() {
   const g = X.g; if (!g || X.tela !== 'jogo' && X.modo !== 'mesa' || X.modo === 'tv' || X.ui.cena || (!lider() && agora() - g.meta.t0 < 45000)) return; const f = g.meta.fase; if (['sala', 'fim'].includes(f)) return;
-  const t = Date.now(), dorme = { folheto: [300, 1500], noite: [1800, 5200], dia: [6500, 17000], berlinda: [5000, 7000], juri: [1800, 5200], voto: [2000, 6000], tiro: [2600, 3600] }[f] || [2000, 4000], sorte = () => dorme[0] + Math.random() * (dorme[1] - dorme[0]);
+  const t = Date.now(), dorme = { folheto: [300, 1500], noite: [1800, 5200], dia: [6500, 17000], berlinda: [5000, 7000], juri: [1800, 5200], voto: [2000, 6000], tiro: [2600, 3600] }[f] || [2000, 4000], pressa = X.modo === 'treino' && !L.vivo(g, X.eu) ? .35 : 1, sorte = () => pressa * (dorme[0] + Math.random() * (dorme[1] - dorme[0]));
   for (const p of L.pids(g)) { if (!g.j[p].bot) continue; if (!proximo.has(p)) { proximo.set(p, t + sorte()); continue; } if (proximo.get(p) > t) continue; proximo.set(p, t + sorte()); const a = jogada(g, p, Math.random, agora() - g.meta.t0 > 70000); if (a) { X.rede.mudar(X.code, { [a[0]]: a[1] }); break; } }
 }
 let falouTempo = false, ultSeg = -1;
