@@ -160,7 +160,7 @@ export function cena(X) {
 }
 export function festa(X) {
   const g = X.g, t = g.fim.time;
-  return `<div class="festa" data-a="fechaFesta" data-k="festa"><div class="raios"></div><canvas data-fixo id="confete"></canvas>${X.ui.festa === '67' ? '<div class="n67"><span>6</span><i>–</i><span>7</span></div>' : `<div class="viva">${X.ui.festa}</div>`}<h2>${V_TIT[t]}</h2><p>${X.eu && g.j[X.eu] ? esc(nome(g, X.eu)) + ', essa é sua!' : ''}</p>${bt('fechaFesta', 'Ver o resultado', 'papel')}</div>`;
+  return `<div class="festa" data-a="fechaFesta" data-k="festa"><div class="raios"></div><canvas data-fixo id="confete"></canvas><div class="viva">${X.ui.festa}</div><h2>${V_TIT[t]}</h2><p>${X.eu && g.j[X.eu] ? esc(nome(g, X.eu)) + ', essa é sua!' : ''}</p>${bt('fechaFesta', 'Ver o resultado', 'papel')}</div>`;
 }
 export function linha(g, h) {
   const l = vals(h.l).map(p => nome(g, p)), n = p => nome(g, p);

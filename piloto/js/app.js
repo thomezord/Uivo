@@ -124,9 +124,9 @@ function aoFim(calado) {
   const g = X.g, ga = vals(g.fim.quem).includes(X.eu) && X.modo !== 'umso' && X.modo !== 'tv';
   if (['mesa', 'treino'].includes(X.modo) && g.j[X.eu] && g.j[X.eu].papel) { const n = registrar(g, X.eu, X.modo); if (n.length) X.ui.novas = n; }
   if (!calado) { fx(X.modo === 'mesa' || X.modo === 'treino' ? (ga ? 'vitoria' : 'derrota') : 'vitoria'); setTimeout(() => falar('fim_' + g.fim.time), 1100); if (ga) { festa(); vibra([60, 40, 60, 40, 160]); } }
-  if (ga && X.ui.festa === undefined) X.ui.festa = '67'; setTimeout(() => X.g && X.g.meta.fase === 'fim' && amb('festa'), 6000); p2();
+  if (ga && X.ui.festa === undefined) X.ui.festa = 'ARRETADO!'; setTimeout(() => X.g && X.g.meta.fase === 'fim' && amb('festa'), 6000); p2();
 }
-function festa() { X.ui.festa = um(['67', '67', 'ARRETADO!', 'É TUDO NOSSO!']); X.ui.festaOn = true; pinta(); confete(); }
+function festa() { X.ui.festa = um(['ARRETADO!', 'É TUDO NOSSO!']); X.ui.festaOn = true; pinta(); confete(); }
 function confete() {
   const cv = document.getElementById('confete'); if (!cv || X.conf.calmo) return; const c = cv.getContext('2d'), d = Math.min(2, devicePixelRatio || 1), W = cv.width = innerWidth * d, H = cv.height = innerHeight * d, cor = ['#e2553f', '#ffd24a', '#2f9c86', '#f28fb0', '#f6e6c4'];
   const l = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: -Math.random() * H, v: (1.6 + Math.random() * 3) * d, s: (12 + Math.random() * 14) * d, r: Math.random() * 6, w: (Math.random() - .5) * .08, o: Math.random() * 6, c: um(cor) })), t0 = performance.now();
