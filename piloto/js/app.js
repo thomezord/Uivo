@@ -30,7 +30,7 @@ const falar = k => (narrando() ? Som.falar(k) : Promise.resolve(0)), fx = k => n
 // ---------- pintura ----------
 function tela() {
   const g = X.g; if (X.tela !== 'jogo') return (T[X.tela === 'tv' ? 'tvCodigo' : X.tela] || T.inicio)(X);
-  if (!g) return `<main class="pg cen espera-g"><img class="logo" src="img/cenas/logo.webp" alt="A Vila Dorme"><p class="gr">Chegando na vila…</p></main>`;
+  if (!g) return `<main class="pg cen espera-g"><img class="logo" src="img/cenas/logo-vila.webp" alt="A Vila Dorme"><p class="gr">Chegando na vila…</p></main>`;
   if (X.modo === 'tv') return T.tv(X);
   const f = g.meta.fase;
   if (f === 'sala') return X.modo === 'umso' || (g.j[X.eu] && g.j[X.eu].nome) ? T.sala(X) : T.entrar(X);
@@ -38,7 +38,7 @@ function tela() {
     if (f === 'folheto' || f === 'noite') { const p = vez(); if (!p) return ''; if (X.ui.aberto !== p) return T.passa(X, p); return f === 'folheto' ? T.abrirFolheto(X, p) : L.vivo(g, p) ? T.noite(X, p) : T.fantasma(X, p); }
     return { dia: T.dia, berlinda: T.berlinda, juri: T.berlinda, voto: T.voto, tiro: T.tiro, fim: T.fim }[f](X, null);
   }
-  if (!g.j[X.eu] || !g.j[X.eu].papel) return `<div class="tela noite"><main class="pg cen"><img class="logo" src="img/cenas/logo.webp" alt="A Vila Dorme"><h1>A história já começou</h1><p class="gr">Assim que esta partida acabar, você entra na próxima.</p><button class="bt papel" data-a="sair"><span>Sair</span></button></main></div>`;
+  if (!g.j[X.eu] || !g.j[X.eu].papel) return `<div class="tela noite"><main class="pg cen"><img class="logo" src="img/cenas/logo-vila.webp" alt="A Vila Dorme"><h1>A história já começou</h1><p class="gr">Assim que esta partida acabar, você entra na próxima.</p><button class="bt papel" data-a="sair"><span>Sair</span></button></main></div>`;
   if (f === 'fim') return T.fim(X);
   if (f === 'folheto') return T.abrirFolheto(X, X.eu);
   if (f === 'tiro') return T.tiro(X, X.eu);
