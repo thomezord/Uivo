@@ -33,6 +33,7 @@ export function firebaseRede() {
       transacao: (c, f) => db.ref(RAIZ(c)).transaction(g => { if (g === null) return g; const n = f(copia(g)); return n === undefined ? undefined : copia(n); }, null, false),
       agora: () => Date.now() + dif,
       presenca(c, path, v = true) { const r = db.ref(RAIZ(c) + '/' + path), i = db.ref('.info/connected'), h = i.on('value', s => { if (s.val()) { r.onDisconnect().remove(); r.set(v); } }); return () => { i.off('value', h); r.onDisconnect().cancel(); r.remove(); }; },
+      recado: (id, v) => prazo(db.ref('feedback/' + id).set(v)),
       apagar: c => db.ref(RAIZ(c)).remove(), conexao: f => db.ref('.info/connected').on('value', s => f(!!s.val())) };
   })().catch(e => { fb = null; throw e; });
 }

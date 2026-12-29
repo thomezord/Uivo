@@ -176,3 +176,5 @@ label{font-weight:700;display:block;margin-bottom:6px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .faixa h1:empty{display:none}
 @media(max-height:480px) and (min-aspect-ratio:1/1){.logo{width:200px}.ini-c .logo{margin-top:8px}.lema{margin:0 0 6px;font-size:1.1em}.ini-b .bt{min-height:46px;margin:7px 0;font-size:1.2em}.rodape{margin-top:8px}.rodape button{min-height:50px;padding:5px}.pg.cen .folheto{width:210px;font-size:.86em}.faixa{min-height:130px}}
+textarea{font:500 1em/1.35 var(--cp);width:100%;padding:11px 13px;border:3px solid var(--tinta);background:#fffaf0;color:var(--tinta);border-radius:3px;resize:vertical}
+textarea::placeholder{color:#7a6a54}textarea:focus-visible{outline:3px solid var(--verm);outline-offset:2px}.opina label{margin-top:12px}.opina .segs button{min-height:52px}.opina .bt{margin-bottom:2px}

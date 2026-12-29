@@ -166,6 +166,11 @@ export function linha(g, h) {
   const l = vals(h.l).map(p => nome(g, p)), n = p => nome(g, p);
   return { noite: () => `Noite ${h.r}: ${l.length ? lista(l) + (l.length > 1 ? ' sumiram' : ' sumiu') : 'ninguém sumiu'}.`, chute: () => `${n(h.p)} levou um chute da Perna Cabeluda.`, arrepio: () => `Um arrepio passou por ${n(h.p)}.`, salvou: () => `Noite ${h.r}: a Benzedeira segurou ${n(h.p)}.`, juri: () => `Dia ${h.r}: a vila mandou embora ${lista(l)}.`, fica: () => `Dia ${h.r}: ${n(h.p)} foi para a berlinda e ficou.`, vazio: () => `Dia ${h.r}: ninguém foi expulso.`, saci: () => `Era o Saci, que foi embora rindo.`, tiro: () => l.length ? `O Caçador levou ${lista(l)} junto.` : 'O Caçador não levou ninguém.', fim: () => V_TIT[h.t] }[h.k]?.() || '';
 }
+function opina(X) {
+  const u = X.ui; if (u.opinou || X.jaOpinou()) return `<section class="cx" data-k="opina"><h2>Valeu pela opinião!</h2><p>Ela ajuda a melhorar o Uivo.</p></section>`;
+  return `<section class="cx opina" data-k="opina"><h2>Jogaria de novo?</h2><div class="segs" role="group" aria-label="Jogaria de novo?">${[['sim', 'Sim'], ['talvez', 'Talvez'], ['nao', 'Não']].map(([v, t]) => `<button data-a="nota" data-v="${v}" class="${u.nota === v ? 'on' : ''}" aria-pressed="${u.nota === v}">${t}</button>`).join('')}</div>
+  ${u.nota ? `<label for="opiniao">O que melhorar? <small>(se quiser)</small></label><textarea id="opiniao" data-fixo rows="3" maxlength="400" placeholder="Onde travou, que papel confundiu…"></textarea><p class="nota">Vai sem o seu nome. Não escreva dados pessoais.</p>${bt('opinar', 'Mandar opinião', 'papel')}` : ''}</section>`;
+}
 export function fim(X) {
   const g = X.g, t = g.fim.time, q = vals(g.fim.quem), d = L.destaques(g), eu = X.eu && g.j[X.eu] && X.modo !== 'umso', ga = eu && q.includes(X.eu), r = q[0] && t !== 'vila' ? (t === 'casal' ? 'boto' : t === 'assombracao' ? 'lobo' : papel(g, q[0])) : ROSTO[t];
   return `<div class="tela fim ft-${t}">${barra(X, 'Fim da história')}<main class="pg"><div class="cen"><div class="ar-c t-${t === 'vila' ? 'vila' : t === 'assombracao' ? 'assombracao' : 'sozinho'}"><img src="img/papeis/${r}.webp" alt=""></div><h1 class="gg">${V_TIT[t]}</h1><p class="gr">${V_SUB[t]}</p>${eu ? `<p class="faixinha">${ga ? 'Você venceu!' : 'Não foi dessa vez.'} ${ga && X.ui.festa !== undefined ? '<button class="lk" data-a="verFesta">Festejar de novo</button>' : ''}</p>` : ''}</div>
@@ -173,6 +178,7 @@ export function fim(X) {
   <h2 class="perg">Quem era quem</h2><div class="quem">${pids(g).map(p => `<div class="qm t-${time(g, p)} ${vivo(g, p) ? '' : 'saiu'}" data-k="${p}"><img src="img/papeis/${papel(g, p)}.webp" alt=""><b>${esc(nome(g, p))}</b><small>${PAPEIS[papel(g, p)].nome}</small>${q.includes(p) ? '<span class="est">venceu</span>' : ''}</div>`).join('')}</div>
   ${d.length ? `<h2 class="perg">Destaques</h2><div class="dest">${d.map(x => `<div>${av(g.j[x.p])}<span><small>${x.t}</small><b>${esc(nome(g, x.p))}</b><em>${esc(x.s)}</em></span></div>`).join('')}</div>` : ''}
   <h2 class="perg">Como foi</h2><ol class="hist">${vals(g.hist).map(h => { const s = linha(g, h); return s ? `<li>${esc(s)}</li>` : ''; }).join('')}</ol>
+  ${X.modo === 'tv' ? '' : opina(X)}
   ${bt('mandar', X.ocupado ? 'Preparando…' : 'Mandar o folheto no grupo', 'verde cheio', '', X.ocupado)}<div class="fixo">${X.dono() ? bt('denovo', 'Jogar de novo', 'cheio') : '<p class="espera">Quem abriu a roda pode começar outra.</p>'}</div></main></div>`;
 }
 

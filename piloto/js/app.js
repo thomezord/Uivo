@@ -17,7 +17,7 @@ const X = window.__uivo = {
   tela: 'inicio', modo: '', code: '', g: null, eu, ui: nova(), rede: null, ocupado: false, erro: '', digitado: '', demora: false, nomes: LS.ler('nomes', ['', '', '', '', '', '']), tr: { n: 8, papel: '' },
   perfil: LS.ler('perfil' + sufixo) || { nome: '', sim: um(SIMBOLOS), cor: um(CORES) },
   conf: Object.assign({ som: true, musica: true, narrador: 'biu', narra: 'auto', vibra: true, grande: matchMedia('(min-width:1px)').matches && false, calmo: matchMedia('(prefers-reduced-motion: reduce)').matches }, LS.ler('conf', {})),
-  dono: () => !!X.g && (X.modo === 'umso' || X.g.meta.dono === X.eu), volta: '',
+  jaOpinou: () => !!X.g && LS.ler('opinou') === partida(), dono: () => !!X.g && (X.modo === 'umso' || X.g.meta.dono === X.eu), volta: '',
   relogio: () => X.g && X.g.meta.ate && X.g.meta.fase === 'dia' ? `<div class="reloj rl" data-ate="${X.g.meta.ate}"></div>` : '',
 };
 Som.ajustar(X.conf);
@@ -202,7 +202,12 @@ const A = {
   mesaReu(e) { const p = e.dataset.p; muda(g => { const r = L.R(g), V = L.vivos(g).filter(x => !L.mudo(g, x) && x !== p); g.ac = g.ac || {}; g.ac[r] = {}; V.slice(0, L.limiar(L.vivos(g).length)).forEach(x => { g.ac[r][x] = p; }); if (Object.values(g.ac[r]).length < L.limiar(L.vivos(g).length)) L.vivos(g).forEach(x => { g.ac[r][x] = p; }); L.avancar(g, Math.random, agora()); }); },
   mesaDorme() { avancar(true); }, mesaVoto() { avancar(true); }, mesaJuri(e, v) { muda(g => { g.juri = g.juri || {}; g.juri['t' + g.meta.jul] = Object.fromEntries(L.jurados(g).map(p => [p, v])); L.avancar(g, Math.random, agora()); }); },
   mesaVotou(e, v) { const s = X.ui.sel; muda(g => { const vs = L.votantes(g); g.voto = g.voto || {}; g.voto[L.R(g)] = Object.fromEntries(vs.map((p, i) => [p, v || s[s.length > 1 && i >= Math.ceil((vs.length + 1) / 2) ? 1 : 0]])); L.avancar(g, Math.random, agora()); }); },
-  cenaMais() { if (X.ui.segura === 'seg') return; Som.calar(); maisCena(); }, fechaFesta() { X.ui.festaOn = false; p2(); }, verFesta() { fx('vitoria'); festa(); },
+  cenaMais() { if (X.ui.segura === 'seg') return; Som.calar(); maisCena(); }, fechaFesta() { X.ui.festaOn = false; p2(); }, nota(e, v) { X.ui.nota = v; Som.fx('marca'); p2(); },
+  opinar() {
+    const g = X.g, t = document.getElementById('opiniao'), f = LS.ler('fila', []), v = { nota: X.ui.nota, texto: (t ? t.value : '').trim().slice(0, 400), n: L.pids(g).length, robos: L.pids(g).filter(p => g.j[p].bot).length, modo: X.modo, regra: L.regras(g).modo, rodada: g.meta.rodada, fim: g.fim.time, dono: X.dono(), quando: Date.now(), versao: 'piloto-1' };
+    f.push({ id: sorteia(16), v, t: 0 }); LS.por('fila', f.slice(-20)); LS.por('opinou', partida()); X.ui.opinou = true; Som.fx('carimbo'); p2(); correio();
+  },
+  verFesta() { fx('vitoria'); festa(); },
   mandar() { X.ocupado = true; p2(); const g = X.g; cartaz(g, T.V_TIT[g.fim.time], (L.destaques(g)[0] ? `${L.destaques(g)[0].t}: ${L.nome(g, L.destaques(g)[0].p)}` : '')).then(async b => { const f = new File([b], 'uivo.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text: T.V_TIT[g.fim.time] + ' ' + location.origin + location.pathname }).catch(() => {}); else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'uivo.png'; a.click(); aviso('Folheto salvo'); } }).catch(e => { console.error(e); aviso('Não deu para fazer o folheto.'); }).finally(() => { X.ocupado = false; p2(); }); },
   // miudezas
   papel(e, v) { X.ui.papel = v; Som.fx('toque'); p2(); }, ouvir(e, v) { Som.falar('p_' + v); }, menu() { X.ui.menu = true; X.ui.certeza = ''; p2(); }, fecha() { X.ui.menu = false; X.ui.papel = null; Som.calar(); p2(); },
@@ -220,6 +225,16 @@ document.addEventListener('keydown', e => { if (e.repeat) return; if ((e.key ===
 document.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') segura(e, false); });
 document.addEventListener('contextmenu', e => { if (e.target.closest('[data-segura],img')) e.preventDefault(); });
 let trava; async function acordado() { try { if (navigator.wakeLock && !document.hidden) trava = await navigator.wakeLock.request('screen'); } catch (e) {} } document.addEventListener('visibilitychange', () => { if (!document.hidden && X.g) acordado(); });
+
+/** Opiniões ficam numa fila no aparelho até o servidor aceitar; sem internet, vão na próxima abertura. */
+const partida = () => X.g.meta.criado + '-' + X.g.meta.partida; let levando = false;
+async function correio() {
+  if (levando || !LS.ler('fila', []).length) return; levando = true;
+  try { const r = TESTE ? { recado: async (id, v) => { (window.__recados = window.__recados || {})[id] = v; } } : await firebaseRede();
+    for (const o of LS.ler('fila', [])) { let foi = true; try { await r.recado(o.id, o.v); } catch (e) { foi = false; } LS.por('fila', LS.ler('fila', []).map(x => (x.id === o.id ? (foi || x.t > 40 ? null : Object.assign(x, { t: x.t + 1 })) : x)).filter(Boolean)); }
+  } catch (e) {} levando = false;
+}
+setTimeout(correio, 5000);
 
 // ---------- partida ----------
 async function faxina() { const l = LS.ler('salas', []), v = l.filter(s => Date.now() - s.t > 864e5); if (!v.length || TESTE) return; try { const r = await firebaseRede(); for (const s of v) await r.apagar(s.c); LS.por('salas', l.filter(s => !v.includes(s))); } catch (e) {} }
