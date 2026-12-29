@@ -114,7 +114,7 @@ function passo() {
   if (s.t === 'arrepio') { fx('arrepio'); k = 'arrepio'; min = 4200; } if (s.t === 'mudo') { fx('chute'); k = s.c === 'chute' ? 'chute' : 'susto'; }
   if (s.t === 'segredo') { min = 9000; vibra([30, 50, 30]); }
   if (s.t === 'juri') { setTimeout(() => fx('carimbo'), 420); k = u.saiu ? (u.saci ? '' : 'expulso') : 'fica'; min = 5200; } if (s.t === 'voto') { setTimeout(() => fx('carimbo'), 420); k = u.saiu ? (u.saci ? '' : 'expulso') : 'vazio'; min = 5600; }
-  if (s.t === 'saci') { fx('vitoria'); k = 'fim_saci'; min = 5000; } if (s.t === 'vazio') k = 'vazio'; if (s.t === 'tiro') { fx('carimbo'); }
+  if (s.t === 'saci') { fx('vitoria'); k = X.g.fim && X.g.fim.time === 'saci' ? '' : 'fim_saci'; min = 4200; } if (s.t === 'vazio') k = 'vazio'; if (s.t === 'tiro') { fx('carimbo'); }
   p2(); const id = c.id, i = c.i, t0 = Date.now(), ok = () => X.ui.cena && X.ui.cena.id === id && X.ui.cena.i === i;
   const ir = () => { if (!ok()) return; if (X.ui.segura === 'seg') { tCena = setTimeout(ir, 900); return; } maisCena(); };
   (k ? falar(k) : Promise.resolve(0)).then(() => { if (ok()) tCena = setTimeout(ir, Math.max(500, min - (Date.now() - t0))); });
@@ -122,6 +122,7 @@ function passo() {
 function maisCena() { const c = X.ui.cena; if (!c) return; if (c.i < c.passos.length - 1) { c.i++; passo(); } else { clearTimeout(tCena); X.ui.cena = null; [...proximo.keys()].forEach(k => proximo.delete(k)); entrou(); p2(); } }
 function aoFim(calado) {
   const g = X.g, ga = vals(g.fim.quem).includes(X.eu) && X.modo !== 'umso' && X.modo !== 'tv';
+  if (['mesa', 'umso'].includes(X.modo)) LS.por('mesa', 1);
   if (['mesa', 'treino'].includes(X.modo) && g.j[X.eu] && g.j[X.eu].papel) { const n = registrar(g, X.eu, X.modo); if (n.length) X.ui.novas = n; }
   if (!calado) { fx(X.modo === 'mesa' || X.modo === 'treino' ? (ga ? 'vitoria' : 'derrota') : 'vitoria'); setTimeout(() => falar('fim_' + g.fim.time), 1100); if (ga) { festa(); vibra([60, 40, 60, 40, 160]); } }
   if (ga && X.ui.festa === undefined) X.ui.festa = 'ARRETADO!'; setTimeout(() => X.g && X.g.meta.fase === 'fim' && amb('festa'), 6000); p2();
@@ -173,14 +174,14 @@ const A = {
   som() { conf('som', !X.conf.som); }, cf(e, v) { conf(v, !X.conf[v]); }, narr(e, v) { conf('narrador', v); Som.falar('debate'); }, narra(e, v) { conf('narra', v); },
   sim(e, v) { guardaPerfil(); X.perfil.sim = v; Som.fx('marca'); guardaPerfil(); p2(); }, cor(e, v) { guardaPerfil(); X.perfil.cor = v; Som.fx('marca'); guardaPerfil(); p2(); },
   criar() { guardaPerfil(); if (!X.perfil.nome) { X.erro = 'Escreva seu nome primeiro.'; return p2(); }
-    tenta(async () => { const r = await redeMesa(); X.rede = r; let c; for (let i = 0; i < 6; i++) { c = sorteia(4, 'ABCDEFGHJKMNPQRSTUVWXYZ'); if (!(await r.existe(c))) break; } await r.criar(c, { meta: { fase: 'sala', seq: 1, rodada: 0, dono: eu, criado: r.agora(), t0: r.agora(), ate: 0 }, regras: L.REGRAS, j: { [eu]: ficha() } }); lembra(c); history.replaceState(null, '', '#r=' + c); ligar(r, c, 'mesa'); }); },
+    tenta(async () => { const r = await redeMesa(); X.rede = r; let c; for (let i = 0; i < 6; i++) { c = sorteia(4, 'ABCDEFGHJKMNPQRSTUVWXYZ'); if (!(await r.existe(c))) break; } await r.criar(c, { meta: { fase: 'sala', seq: 1, rodada: 0, dono: eu, criado: r.agora(), t0: r.agora(), ate: 0 }, regras: Object.assign({}, L.REGRAS, { estreia: !LS.ler('mesa') }), j: { [eu]: ficha() } }); lembra(c); history.replaceState(null, '', '#r=' + c); ligar(r, c, 'mesa'); }); },
   entrar() { guardaPerfil(); const i = document.getElementById('cd'), c = (X.code || (i && i.value) || '').trim().toUpperCase(); X.digitado = c; if (c.length !== 4) { X.erro = 'O código tem 4 letras.'; return p2(); } if (!X.perfil.nome) { X.erro = 'Escreva seu nome primeiro.'; return p2(); }
     if (X.g && X.rede && X.tela === 'jogo') { if (L.pids(X.g).length >= 16) { X.erro = 'A roda está cheia.'; return p2(); } return minha({ ['j/' + eu]: ficha() }); }
     tenta(async () => { const r = await redeMesa(); if (!(await r.existe(c))) throw new Error('nada'); X.rede = r; lembra(c); history.replaceState(null, '', '#r=' + c); ligar(r, c, 'mesa'); const s = r.assinar(c, g => { if (!g) return; queueMicrotask(() => s && s()); if (g.meta.fase === 'sala' && !(g.j && g.j[eu]) && L.pids(g).length < 16) r.mudar(c, { ['j/' + eu]: ficha() }); }); }); },
   voltarRoda() { const c = X.volta; tenta(async () => { const r = await redeMesa(); if (!(await r.existe(c))) { X.volta = ''; throw new Error('nada'); } history.replaceState(null, '', '#r=' + c); ligar(r, c, 'mesa'); }); },
   tv() { const c = document.getElementById('cd').value.trim().toUpperCase(); X.digitado = c; if (c.length !== 4) { X.erro = 'O código tem 4 letras.'; return p2(); } tenta(async () => { const r = await redeMesa(); if (!(await r.existe(c))) throw new Error('nada'); history.replaceState(null, '', '#tv=' + c); ligar(r, c, 'tv'); }); },
   maisNome() { nomes(); X.nomes.push(''); p2(); }, tiraNome(e, v) { nomes(); X.nomes.splice(+v, 1); p2(); },
-  comecaUmso() { nomes(); LS.por('nomes', X.nomes); const ps = X.nomes.map((n, i) => ({ id: 'u' + i, nome: n || 'Pessoa ' + (i + 1), sim: SIMBOLOS[i % 16], cor: CORES[i % 6] })); const { r, g } = local('umso', ps, { aberto: false }); r.criar('X', g); X.eu = 'u0'; ligar(r, 'X', 'umso'); },
+  comecaUmso() { nomes(); LS.por('nomes', X.nomes); const ps = X.nomes.map((n, i) => ({ id: 'u' + i, nome: n || 'Pessoa ' + (i + 1), sim: SIMBOLOS[i % 16], cor: CORES[i % 6] })); const { r, g } = local('umso', ps, { aberto: false, estreia: !LS.ler('mesa') }); r.criar('X', g); X.eu = 'u0'; ligar(r, 'X', 'umso'); },
   tn(e, v) { X.tr.n = +v; Som.fx('marca'); p2(); }, tp(e, v) { X.tr.papel = v; Som.fx('marca'); p2(); },
   treinar() { const n = X.tr.n, pp = X.tr.papel, ps = [{ id: 'eu', nome: X.perfil.nome || 'Você', sim: X.perfil.sim, cor: X.perfil.cor }].concat(L.embaralha(NOMES).slice(0, n - 1).map((nm, i) => ({ id: 'b' + i, nome: nm, sim: SIMBOLOS.filter(s => s !== X.perfil.sim)[i], cor: CORES[(i * 5 + 2) % 6], bot: true })));
     const { r, g } = local('treino', ps, { debate: 0 }); if (pp && pp !== 'morador') { const c = L.sugestao(n); if (!c[pp]) { c[pp] = 1; g.elenco = c; } } L.comecar(g, Math.random, Date.now(), pp ? { eu: pp } : null); r.criar('T', g); X.eu = 'eu'; ligar(r, 'T', 'treino'); primeiro = false; },

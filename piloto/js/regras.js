@@ -19,7 +19,7 @@ export const regras = g => Object.assign({}, REGRAS, g.regras || {});
 const BASE = {
   4: ['lobo', 'cartomante'],
   5: ['lobo', 'cartomante', 'perna'],
-  6: ['lobo', 'cartomante', 'curupira', 'saci'],
+  6: ['lobo', 'cartomante', 'curupira', 'perna'],
   7: ['lobo', 'cuca', 'cartomante', 'benzedeira', 'perna', 'cacador', 'fulozinha'],
   8: ['lobo', 'cuca', 'cartomante', 'benzedeira', 'perna', 'cacador', 'saci'],
   9: ['lobo', 'cuca', 'cartomante', 'benzedeira', 'perna', 'cacador', 'curupira', 'saci'],
@@ -31,13 +31,14 @@ const BASE = {
   15: ['lobo', 'cuca', 'seco', 'cartomante', 'benzedeira', 'perna', 'cacador', 'fulozinha', 'matinta', 'coveiro', 'boto', 'saci'],
   16: ['lobo', 'cuca', 'seco', 'cartomante', 'benzedeira', 'perna', 'cacador', 'fulozinha', 'matinta', 'coveiro', 'boto', 'curupira', 'saci', 'saco'],
 };
-const RAP = n => ['lobo'].concat(n >= 8 ? ['cuca'] : [], n >= 13 ? ['seco'] : [], ['cartomante', 'fulozinha'], n >= 6 ? ['saci'] : [], n >= 7 ? ['perna'] : [], n >= 9 ? ['benzedeira'] : [], n >= 10 ? ['curupira'] : []);
+const RAP = n => ['lobo'].concat(n >= 8 ? ['cuca'] : [], n >= 13 ? ['seco'] : [], ['cartomante', 'fulozinha'], n >= 8 ? ['saci'] : [], n >= 7 ? ['perna'] : [], n >= 9 ? ['benzedeira'] : [], n >= 10 ? ['curupira'] : []);
 const conta = l => l.reduce((o, r) => (o[r] = (o[r] || 0) + 1, o), {});
-export function sugestao(n, modo = 'classico') {
-  if (modo === 'rapidinha') return conta(RAP(Math.min(16, Math.max(4, n))));
-  return conta(BASE[Math.min(16, Math.max(4, n))]);
+/** Na estreia de uma roda, o Saci fica fora da sugestão: ele acaba a partida e confunde quem ainda está aprendendo. */
+export function sugestao(n, modo = 'classico', estreia = false) {
+  const k = Math.min(16, Math.max(4, n)), l = modo === 'rapidinha' ? RAP(k) : BASE[k];
+  return conta(estreia ? l.filter(r => r !== 'saci') : l);
 }
-export const elenco = g => (g.elenco && Object.keys(g.elenco).length ? g.elenco : sugestao(pids(g).length, regras(g).modo));
+export const elenco = g => (g.elenco && Object.keys(g.elenco).length ? g.elenco : sugestao(pids(g).length, regras(g).modo, !!regras(g).estreia));
 export const especiais = c => ORDEM.filter(r => r !== 'morador').reduce((s, r) => s + (c[r] || 0), 0);
 export function erroElenco(c, n, modo = 'classico') {
   if (n < 4) return `${(4 - n) > 1 ? 'Faltam' : 'Falta'} ${4 - n} para começar.`;
@@ -99,6 +100,7 @@ export function vitoria(g) {
 function encerrar(g, t, agora, quem) {
   const e = g.est && g.est.saci;
   g.fim = { time: t, quem: (quem || pids(g).filter(p => t === 'casal' ? par(g).includes(p) : t === 'saci' || t === 'saco' ? papel(g, p) === t : time(g, p) === t)).concat(e && t !== 'saci' ? [e] : []) };
+  if (g.regras && g.regras.estreia) g.regras.estreia = false;
   hist(g, 'fim', { t }); fase(g, 'fim', agora); return true;
 }
 function seguir(g, fora, prox, agora) {
@@ -204,7 +206,7 @@ export function avancar(g, rnd = Math.random, agora = Date.now(), forcar = false
     if (!forcar && !js.every(p => J[p])) return false;
     const s = js.filter(p => J[p] === 's'), n = js.filter(p => J[p] === 'n'), x = js.filter(p => !['s', 'n'].includes(J[p])), reu = m.reu, saiu = s.length > n.length;
     const d = rg.aberto ? { s, n, x } : { ns: s.length, nn: n.length, nx: x.length };
-    if (saiu && papel(g, reu) === 'saci') { const fora = tirar(g, [reu], 'voto'); hist(g, 'juri', { p: reu, l: fora }); hist(g, 'saci', { p: reu }); g.est.saci = reu; ult(g, 'juri', Object.assign({ reu, saiu, fora, saci: true }, d)); m.reu = ''; return seguir(g, fora, 'noite', agora); }
+    if (saiu && papel(g, reu) === 'saci') { const fora = tirar(g, [reu], 'voto'); hist(g, 'juri', { p: reu, l: fora }); hist(g, 'saci', { p: reu }); g.est.saci = reu; ult(g, 'juri', Object.assign({ reu, saiu, fora, saci: true }, d)); m.reu = ''; return encerrar(g, 'saci', agora, [reu]); }
     const fora = saiu ? tirar(g, [reu], 'voto') : [];
     hist(g, saiu ? 'juri' : 'fica', { p: reu, l: fora }); ult(g, 'juri', Object.assign({ reu, saiu, fora }, d)); m.reu = '';
     if (saiu) return seguir(g, fora, 'noite', agora);
@@ -225,6 +227,7 @@ export function avancar(g, rnd = Math.random, agora = Date.now(), forcar = false
     hist(g, reu ? 'juri' : 'vazio', { p: reu, l: fora }); if (saci) { g.est.saci = saci; d.saci = true; hist(g, 'saci', { p: saci }); }
     ult(g, 'voto', Object.assign(d, { fora }));
     if (rap) return saci && !ruim ? encerrar(g, 'saci', agora, [saci]) : encerrar(g, ruim ? 'vila' : 'assombracao', agora);
+    if (saci) return encerrar(g, 'saci', agora, [saci]);
     return seguir(g, fora, 'noite', agora);
   }
   return false;

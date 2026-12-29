@@ -15,7 +15,7 @@ function suspeita(g, p, rnd) {
   const pool = V.filter(q => !s.bom.has(q)); if (!pool.length) return um(V, rnd);
   // Imita a conversa: quem tem prova contra alguém conta na praça, e boa parte acredita.
   const dito = {}; vivos(g).forEach(a => { if (a !== p && time(g, a) === 'vila' && !mudo(g, a)) sabe(g, a).ruim.forEach(q => { dito[q] = 1; }); });
-  const peso = q => 1 + (dito[q] ? 3.2 : 0) + (t[q] || 0) * 1.6 + (g.ult && g.ult.arrepio === q ? 1.2 : 0) + (time(g, p) !== 'assombracao' && time(g, q) === 'assombracao' ? .55 : 0) + (papel(g, q) === 'saci' ? .5 : 0);
+  const peso = q => 1 + (dito[q] ? 3.2 : 0) + (t[q] || 0) * 1.6 + (g.ult && g.ult.arrepio === q ? 1.2 : 0) + (time(g, p) !== 'assombracao' && time(g, q) === 'assombracao' ? .55 : 0);
   let x = rnd() * pool.reduce((a, q) => a + peso(q), 0); for (const q of pool) { x -= peso(q); if (x <= 0) return q; } return pool[0];
 }
 /** Decide a jogada do robô. Devolve [caminho, valor] ou null. */
