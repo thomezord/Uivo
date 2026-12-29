@@ -18,7 +18,7 @@ export const I = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fi
 export function folheto(r, c = '', pe = '') {
   const P = PAPEIS[r]; return `<div class="folheto t-${P.time} ${c}"><div class="fo-serie">Folheto nº ${ORDEM.indexOf(r) + 1}</div><div class="fo-tit ${P.nome.length > 13 ? 'longo' : ''}">${P.nome}</div><img class="fo-arte" src="img/papeis/${r}.webp" alt="Xilogravura: ${P.nome}" draggable="false"><div class="fo-pe">${pe || TIMES[P.time].nome}</div></div>`;
 }
-const verso = (t, s) => `<div class="folheto verso"><img class="fo-logo" src="img/cenas/logo.webp" alt="Uivo"><div class="fo-tit">${t}</div><div class="fo-pe">${s}</div></div>`;
+const verso = (t, s) => `<div class="folheto verso"><img class="fo-logo" src="img/cenas/logo.webp" alt="A Vila Dorme"><div class="fo-tit">${t}</div><div class="fo-pe">${s}</div></div>`;
 const barra = (X, tit, sub = '') => `<header class="barra"><div class="ba-t"><b>${tit}</b>${sub ? `<span>${sub}</span>` : ''}</div>${X.relogio()}${X.modo === 'mesa' ? `<span class="cod">${esc(X.code)}</span>` : ''}<button class="ib" data-a="menu" aria-label="Menu da partida">${I('menu')}</button></header>`;
 const faixa = (n, tit, sub = '') => `<div class="faixa f-${n}"><div><h1>${tit}</h1>${sub ? `<p>${sub}</p>` : ''}</div></div>`;
 const topo = (t, v = 'inicio') => `<header class="barra"><button class="ib" data-a="ir" data-v="${v}" aria-label="Voltar">${I('volta')}</button><div class="ba-t"><b>${t}</b></div></header>`;
@@ -28,7 +28,7 @@ const chave = (a, k, t, s, on) => `<button class="chave ${on ? 'on' : ''}" data-
 // ---------- início ----------
 export function inicio(X) {
   return `<main class="inicio"><div class="cena-ini"></div><div class="ini-topo"><button class="ib" data-a="som" aria-label="Ligar ou desligar o som">${I(X.conf.som ? 'som' : 'mudo')}</button><button class="ib" data-a="ir" data-v="tv" aria-label="Usar a TV ou o notebook">${I('tv')}</button></div>
-  <div class="ini-c"><img class="logo" src="img/cenas/logo.webp" alt="Uivo"><p class="lema">A vila dorme. A assombração, não.</p>
+  <div class="ini-c"><img class="logo" src="img/cenas/logo.webp" alt="A Vila Dorme"><p class="lema">Mas a assombração, não.</p>
   <div class="ini-b">${X.volta ? bt('voltarRoda', `Voltar para a roda ${esc(X.volta)}`, 'verde') : ''}${bt('ir', 'Abrir uma roda', '', 'data-v="criar"')}${bt('ir', 'Entrar com código', 'papel', 'data-v="entrar"')}
   <div class="dois">${bt('ir', 'Um celular só', 'papel', 'data-v="umso"')}${bt('ir', 'Treinar', 'papel', 'data-v="treino"')}</div></div>
   <nav class="rodape">${[['almanaque', 'Almanaque', 'estrela'], ['como', 'Como jogar', 'galo'], ['historico', 'Histórico', 'viola'], ['ajustes', 'Ajustes', 'sol']].map(([v, t, i]) => `<button data-a="ir" data-v="${v}"><img src="${M(i)}" alt=""><span>${t}</span></button>`).join('')}</nav></div></main>`;
@@ -167,7 +167,7 @@ export function linha(g, h) {
   return { noite: () => `Noite ${h.r}: ${l.length ? lista(l) + (l.length > 1 ? ' sumiram' : ' sumiu') : 'ninguém sumiu'}.`, chute: () => `${n(h.p)} levou um chute da Perna Cabeluda.`, arrepio: () => `Um arrepio passou por ${n(h.p)}.`, salvou: () => `Noite ${h.r}: a Benzedeira segurou ${n(h.p)}.`, juri: () => `Dia ${h.r}: a vila mandou embora ${lista(l)}.`, fica: () => `Dia ${h.r}: ${n(h.p)} foi para a berlinda e ficou.`, vazio: () => `Dia ${h.r}: ninguém foi expulso.`, saci: () => `Era o Saci, que foi embora rindo.`, tiro: () => l.length ? `O Caçador levou ${lista(l)} junto.` : 'O Caçador não levou ninguém.', fim: () => V_TIT[h.t] }[h.k]?.() || '';
 }
 function opina(X) {
-  const u = X.ui; if (u.opinou || X.jaOpinou()) return `<section class="cx" data-k="opina"><h2>Valeu pela opinião!</h2><p>Ela ajuda a melhorar o Uivo.</p></section>`;
+  const u = X.ui; if (u.opinou || X.jaOpinou()) return `<section class="cx" data-k="opina"><h2>Valeu pela opinião!</h2><p>Ela ajuda a melhorar o jogo.</p></section>`;
   return `<section class="cx opina" data-k="opina"><h2>Jogaria de novo?</h2><div class="segs" role="group" aria-label="Jogaria de novo?">${[['sim', 'Sim'], ['talvez', 'Talvez'], ['nao', 'Não']].map(([v, t]) => `<button data-a="nota" data-v="${v}" class="${u.nota === v ? 'on' : ''}" aria-pressed="${u.nota === v}">${t}</button>`).join('')}</div>
   ${u.nota ? `<label for="opiniao">O que melhorar? <small>(se quiser)</small></label><textarea id="opiniao" data-fixo rows="3" maxlength="400" placeholder="Onde travou, que papel confundiu…"></textarea><p class="nota">Vai sem o seu nome. Não escreva dados pessoais.</p>${bt('opinar', 'Mandar opinião', 'papel')}` : ''}</section>`;
 }
@@ -203,7 +203,7 @@ export const tvCodigo = X => topo('TV ou notebook') + `<main class="pg"><p>Abra 
 const falta = (n, q) => n ? `${n > 1 ? 'Faltam' : 'Falta'} ${n} ${q}${n > 1 ? 's' : ''}` : 'Todo mundo pronto';
 export function tv(X) {
   const g = X.g, f = g.meta.fase, N = ['noite', 'folheto'].includes(f), P = ['berlinda', 'juri', 'voto', 'tiro'].includes(f), t = L.placar(g);
-  if (f === 'sala') return `<div class="tv noite"><div class="tv-e"><img class="logo" src="img/cenas/logo.webp" alt="Uivo"><div class="convite"><div class="qr" data-fixo id="qr"></div><div><small>Aponte a câmera ou digite</small><div class="codao">${esc(X.code)}</div><p>thomezord.github.io/Uivo/piloto</p></div></div></div><div class="tv-d">${varal(g, X)}<p class="espera">${pids(g).length < 4 ? 'Chama mais gente!' : 'Esperando começar…'}</p></div></div>`;
+  if (f === 'sala') return `<div class="tv noite"><div class="tv-e"><img class="logo" src="img/cenas/logo.webp" alt="A Vila Dorme"><div class="convite"><div class="qr" data-fixo id="qr"></div><div><small>Aponte a câmera ou digite</small><div class="codao">${esc(X.code)}</div><p>thomezord.github.io/Uivo/piloto</p></div></div></div><div class="tv-d">${varal(g, X)}<p class="espera">${pids(g).length < 4 ? 'Chama mais gente!' : 'Esperando começar…'}</p></div></div>`;
   if (f === 'fim') return `<div class="tv fim ft-${g.fim.time}"><div class="tv-e cen"><div class="ar-c t-${g.fim.time === 'vila' ? 'vila' : g.fim.time === 'assombracao' ? 'assombracao' : 'sozinho'}"><img src="img/papeis/${ROSTO[g.fim.time]}.webp" alt=""></div><h1 class="gg">${V_TIT[g.fim.time]}</h1><p class="gr">${V_SUB[g.fim.time]}</p></div><div class="tv-d"><div class="quem">${pids(g).map(p => `<div class="qm t-${time(g, p)}" data-k="${p}"><img src="img/papeis/${papel(g, p)}.webp" alt=""><b>${esc(nome(g, p))}</b><small>${PAPEIS[papel(g, p)].nome}</small></div>`).join('')}</div></div></div>`;
   const tit = { folheto: 'Abram os folhetos', noite: 'Noite ' + g.meta.rodada, dia: 'Dia ' + g.meta.rodada, berlinda: esc(nome(g, g.meta.reu)) + ' na berlinda', juri: 'Fora ou fica?', voto: 'Quem sai da vila?', tiro: 'O Caçador vai levar alguém' }[f], fl = L.faltam(g).length;
   const sub = { folheto: falta(fl, 'pessoa'), noite: fl ? `${vivos(g).length - fl} de ${vivos(g).length} já se deitaram` : '', dia: L.regras(g).voto === 'juri' && L.regras(g).modo === 'classico' ? `${L.limiar(vivos(g).length)} dedos levam à berlinda` : 'Conversem e apontem', berlinda: 'Que se defenda!', juri: falta(fl, 'voto'), voto: falta(fl, 'voto'), tiro: '' }[f];

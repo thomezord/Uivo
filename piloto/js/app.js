@@ -30,7 +30,7 @@ const falar = k => (narrando() ? Som.falar(k) : Promise.resolve(0)), fx = k => n
 // ---------- pintura ----------
 function tela() {
   const g = X.g; if (X.tela !== 'jogo') return (T[X.tela === 'tv' ? 'tvCodigo' : X.tela] || T.inicio)(X);
-  if (!g) return `<main class="pg cen espera-g"><img class="logo" src="img/cenas/logo.webp" alt="Uivo"><p class="gr">Chegando na vila…</p></main>`;
+  if (!g) return `<main class="pg cen espera-g"><img class="logo" src="img/cenas/logo.webp" alt="A Vila Dorme"><p class="gr">Chegando na vila…</p></main>`;
   if (X.modo === 'tv') return T.tv(X);
   const f = g.meta.fase;
   if (f === 'sala') return X.modo === 'umso' || (g.j[X.eu] && g.j[X.eu].nome) ? T.sala(X) : T.entrar(X);
@@ -38,7 +38,7 @@ function tela() {
     if (f === 'folheto' || f === 'noite') { const p = vez(); if (!p) return ''; if (X.ui.aberto !== p) return T.passa(X, p); return f === 'folheto' ? T.abrirFolheto(X, p) : L.vivo(g, p) ? T.noite(X, p) : T.fantasma(X, p); }
     return { dia: T.dia, berlinda: T.berlinda, juri: T.berlinda, voto: T.voto, tiro: T.tiro, fim: T.fim }[f](X, null);
   }
-  if (!g.j[X.eu] || !g.j[X.eu].papel) return `<div class="tela noite"><main class="pg cen"><img class="logo" src="img/cenas/logo.webp" alt="Uivo"><h1>A história já começou</h1><p class="gr">Assim que esta partida acabar, você entra na próxima.</p><button class="bt papel" data-a="sair"><span>Sair</span></button></main></div>`;
+  if (!g.j[X.eu] || !g.j[X.eu].papel) return `<div class="tela noite"><main class="pg cen"><img class="logo" src="img/cenas/logo.webp" alt="A Vila Dorme"><h1>A história já começou</h1><p class="gr">Assim que esta partida acabar, você entra na próxima.</p><button class="bt papel" data-a="sair"><span>Sair</span></button></main></div>`;
   if (f === 'fim') return T.fim(X);
   if (f === 'folheto') return T.abrirFolheto(X, X.eu);
   if (f === 'tiro') return T.tiro(X, X.eu);
@@ -186,7 +186,7 @@ const A = {
   treinar() { const n = X.tr.n, pp = X.tr.papel, ps = [{ id: 'eu', nome: X.perfil.nome || 'Você', sim: X.perfil.sim, cor: X.perfil.cor }].concat(L.embaralha(NOMES).slice(0, n - 1).map((nm, i) => ({ id: 'b' + i, nome: nm, sim: SIMBOLOS.filter(s => s !== X.perfil.sim)[i], cor: CORES[(i * 5 + 2) % 6], bot: true })));
     const { r, g } = local('treino', ps, { debate: 0 }); if (pp && pp !== 'morador') { const c = L.sugestao(n); if (!c[pp]) { c[pp] = 1; g.elenco = c; } } L.comecar(g, Math.random, Date.now(), pp ? { eu: pp } : null); r.criar('T', g); X.eu = 'eu'; ligar(r, 'T', 'treino'); primeiro = false; },
   // sala
-  zap() { window.open('https://wa.me/?text=' + encodeURIComponent('Bora jogar Uivo! A vila dorme, a assombração não. Entra aqui: ' + link()), '_blank'); }, copiar() { (navigator.clipboard ? navigator.clipboard.writeText(link()) : Promise.reject()).then(() => aviso('Link copiado'), () => aviso(link())); },
+  zap() { window.open('https://wa.me/?text=' + encodeURIComponent('Bora jogar A Vila Dorme? A assombração já acordou. Entra aqui: ' + link()), '_blank'); }, copiar() { (navigator.clipboard ? navigator.clipboard.writeText(link()) : Promise.reject()).then(() => aviso('Link copiado'), () => aviso(link())); },
   abre(e, v) { X.ui[v] = !X.ui[v]; p2(); }, modo(e, v) { minha({ 'regras/modo': v, elenco: null }); }, rg(e, v) { const [k, x] = v.split(':'); minha({ ['regras/' + k]: k === 'debate' ? +x : x }); }, rgb(e, v) { minha({ ['regras/' + v]: !L.regras(X.g)[v] }); },
   el(e, v) { const c = Object.assign({}, L.elenco(X.g)); c[v] = Math.max(0, Math.min(v === 'lobo' ? 4 : 1, (c[v] || 0) + +e.dataset.d)); if (!c[v]) delete c[v]; Som.fx('marca'); minha({ elenco: c }); }, elAuto() { minha({ elenco: null }); },
   robo() { const g = X.g, us = L.pids(g).map(p => g.j[p].nome), n = NOMES.find(x => !us.includes(x)) || 'Robô'; const i = L.pids(g).length; minha({ ['j/b' + sorteia(6)]: { nome: n, sim: SIMBOLOS.find(s => !L.pids(g).some(p => g.j[p].sim === s)) || 'pote', cor: CORES[(i * 5 + 1) % 6], ord: agora(), bot: true } }); },
@@ -208,7 +208,7 @@ const A = {
     f.push({ id: sorteia(16), v, t: 0 }); LS.por('fila', f.slice(-20)); LS.por('opinou', partida()); X.ui.opinou = true; Som.fx('carimbo'); p2(); correio();
   },
   verFesta() { fx('vitoria'); festa(); },
-  mandar() { X.ocupado = true; p2(); const g = X.g; cartaz(g, T.V_TIT[g.fim.time], (L.destaques(g)[0] ? `${L.destaques(g)[0].t}: ${L.nome(g, L.destaques(g)[0].p)}` : '')).then(async b => { const f = new File([b], 'uivo.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text: T.V_TIT[g.fim.time] + ' ' + location.origin + location.pathname }).catch(() => {}); else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'uivo.png'; a.click(); aviso('Folheto salvo'); } }).catch(e => { console.error(e); aviso('Não deu para fazer o folheto.'); }).finally(() => { X.ocupado = false; p2(); }); },
+  mandar() { X.ocupado = true; p2(); const g = X.g; cartaz(g, T.V_TIT[g.fim.time], (L.destaques(g)[0] ? `${L.destaques(g)[0].t}: ${L.nome(g, L.destaques(g)[0].p)}` : '')).then(async b => { const f = new File([b], 'a-vila-dorme.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text: T.V_TIT[g.fim.time] + ' ' + location.origin + location.pathname }).catch(() => {}); else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'a-vila-dorme.png'; a.click(); aviso('Folheto salvo'); } }).catch(e => { console.error(e); aviso('Não deu para fazer o folheto.'); }).finally(() => { X.ocupado = false; p2(); }); },
   // miudezas
   papel(e, v) { X.ui.papel = v; Som.fx('toque'); p2(); }, ouvir(e, v) { Som.falar('p_' + v); }, menu() { X.ui.menu = true; X.ui.certeza = ''; p2(); }, fecha() { X.ui.menu = false; X.ui.papel = null; Som.calar(); p2(); },
   encerrar() { if (X.ui.certeza !== 'enc') { X.ui.certeza = 'enc'; return p2(); } X.ui.menu = false; if (X.modo === 'treino') return A.sair(null, null, true); muda(g => L.voltarSala(g, agora())); },

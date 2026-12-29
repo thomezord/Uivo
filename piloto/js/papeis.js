@@ -1,4 +1,4 @@
-// Elenco do Uivo. "vista" é o que a Cartomante enxerga: true = tem coisa ruim ali.
+// Elenco de A Vila Dorme. "vista" é o que a Cartomante enxerga: true = tem coisa ruim ali.
 export const TIMES = {
   vila: { nome: 'Vila', cor: 'vila', lema: 'Vence quando não sobra nenhuma assombração.' },
   assombracao: { nome: 'Assombrações', cor: 'assombracao', lema: 'Vencem quando forem tantas quanto o resto da vila.' },
@@ -21,7 +21,7 @@ export const PAPEIS = {
     poder: 'Tem dois frascos. O remédio protege alguém por uma noite. O feitiço faz alguém sumir. Cada um só funciona uma vez.', dica: 'Guarde o feitiço até ter certeza. Sumir com gente da vila ajuda o outro lado.',
     lenda: 'No Norte, dizem que ela vira pássaro e assobia no telhado até alguém prometer café ou fumo.', vista: false, noite: 'Vai abrir algum frasco?' },
   boto: { nome: 'Boto', time: 'vila', curto: 'Junta um casal na primeira noite.', max: 1,
-    poder: 'Na primeira noite, une duas pessoas. Se uma sair, a outra vai atrás. Se forem de times diferentes, vencem juntas quando só restarem as duas.', dica: 'Você pode se incluir no casal.',
+    poder: 'Na primeira noite, une duas pessoas, e cada uma fica sabendo quem é seu par. Se uma sair, a outra vai atrás. Se forem de times diferentes, vencem juntas quando só restarem as duas.', dica: 'Você pode se incluir no casal.',
     lenda: 'Nas festas da beira do rio aparece um moço de branco que nunca tira o chapéu.', vista: false, noite: 'Quem vai se apaixonar?' },
   curupira: { nome: 'Curupira', time: 'vila', curto: 'Parece assombração, mas é da vila.', max: 1,
     poder: 'A Cartomante sempre vê assombração em você. É da vila, mas vai ter que provar.', dica: 'Conte cedo quem você é, antes que as cartas contem errado.',
@@ -48,7 +48,7 @@ export const PAPEIS = {
     poder: 'Quer ser expulso no voto. Se conseguir, vence sozinho e a partida acaba.', dica: 'Se exagerar, a vila percebe. Seja só um pouquinho suspeito.',
     lenda: 'Vem no redemoinho, dá nó em crina, azeda o leite e some rindo.', vista: false, rapida: true },
   saco: { nome: 'Homem do Saco', time: 'sozinho', curto: 'Leva um por noite. Joga contra todos.', max: 1,
-    poder: 'Toda noite, põe alguém no saco. Vence se chegar aos dois últimos. A vila e as assombrações querem você fora.', dica: 'Deixe a vila e o bando brigarem. Você só precisa sobrar.',
+    poder: 'Toda noite, desde a primeira, põe alguém no saco. Só escapa quem estiver protegido. Vence se chegar aos dois últimos. A vila e as assombrações querem você fora.', dica: 'Deixe a vila e o bando brigarem. Você só precisa sobrar.',
     lenda: 'Toda criança já ouviu: se não se comportar, o Homem do Saco passa e leva.', vista: true, noite: 'Quem vai para o saco?' },
 };
 export const ORDEM = ['lobo', 'cuca', 'seco', 'cartomante', 'benzedeira', 'perna', 'fulozinha', 'matinta', 'cacador', 'coveiro', 'curupira', 'boto', 'saci', 'saco', 'morador'];

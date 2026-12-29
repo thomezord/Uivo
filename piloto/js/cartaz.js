@@ -20,6 +20,6 @@ export async function cartaz(g, titulo, dest) {
     else { x.font = '900 36px "Londrina Solid"'; x.fillText(nm, cx, y, 214); const w = Math.min(214, x.measureText(nm).width); x.font = '500 26px "Zilla Slab"'; x.fillText(PAPEIS[papel(g, p)].nome, cx + w + 12, y - 1, 410 - w); }
   });
   x.textAlign = 'center'; if (dest) { x.font = '700 30px "Zilla Slab"'; x.fillText(dest, W / 2, H - 118, W - 160); }
-  x.font = '400 34px "Londrina Solid"'; x.fillText('UIVO · a vila dorme, a assombração não', W / 2, H - 72);
+  x.font = '400 34px "Londrina Solid"'; x.fillText('A VILA DORME · a assombração, não', W / 2, H - 72);
   return new Promise(ok => c.toBlob(ok, 'image/png'));
 }

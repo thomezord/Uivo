@@ -1,4 +1,4 @@
-// Regras do Uivo: funções puras, sem tela e sem rede. O estado é um objeto simples.
+// Regras de A Vila Dorme: funções puras, sem tela e sem rede. O estado é um objeto simples.
 import { PAPEIS, ORDEM } from './papeis.js';
 
 export const vals = o => (o ? (Array.isArray(o) ? o.filter(x => x != null) : Object.values(o)) : []);
